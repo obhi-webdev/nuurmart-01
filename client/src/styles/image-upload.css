@@ -1,0 +1,94 @@
+
+.nm-uploader {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.nm-upload-zone {
+  border:1.5px dashed #d5d5d5;
+  background:#fafafa;
+  border-radius:8px;
+  width:100%;
+  padding:24px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:9px;
+  color:#ff851b;
+  cursor:pointer;
+}
+
+.nm-upload-zone:hover,
+.nm-upload-zone.dragging {
+  border-color:#ff851b;
+  background:#fff7ef;
+}
+
+.nm-upload-zone strong {
+  font-size:13px;
+  color:#444;
+}
+
+.nm-upload-zone small {
+  color:#888;
+  font-size:11px;
+}
+
+.nm-upload-preview {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.nm-upload-image {
+  width:105px;
+  height:105px;
+  position:relative;
+  border:1px solid #ddd;
+  border-radius:7px;
+  background:#fff;
+}
+
+.nm-upload-image img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  border-radius:7px;
+  padding:5px;
+}
+
+.nm-upload-image button {
+  position:absolute;
+  right:3px;
+  top:3px;
+  background:#222;
+  color:white;
+  border-radius:50%;
+  width:24px;
+  height:24px;
+  display:grid;
+  place-items:center;
+}
+
+.nm-upload-progress {
+  height:6px;
+  border-radius:10px;
+  background:#eee;
+  overflow:hidden;
+}
+
+.nm-upload-progress div {
+  height:100%;
+  background:#ff851b;
+  transition:width .2s;
+}
+
+.nm-upload-error {
+  color:#c0392b;
+  font-size:12px;
+  padding:8px;
+  border-radius:4px;
+  background:#fff1f1;
+}

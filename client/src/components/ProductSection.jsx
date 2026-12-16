@@ -1,0 +1,59 @@
+import { ArrowRight, Gift } from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination } from "swiper/modules";
+
+import ProductCard from "./ProductCard";
+
+export default function ProductSection({
+  title,
+  products,
+  combo = false,
+  onView,
+  ...actions
+}) {
+
+  if (!products.length) return null;
+
+  return (
+    <section className={
+      `product-section ${combo ? "combo-section" : ""}`
+    }>
+
+      <div className="section-heading">
+
+        <h2>
+          {combo && <span className="gift-icon"><Gift size={20}/></span>}
+          {title}
+        </h2>
+
+        <button onClick={onView}>
+          {combo ? "View All Combos" : "VIEW ALL ITEMS"}
+          <ArrowRight size={17}/>
+        </button>
+
+      </div>
+
+      <Swiper
+        modules={[Pagination]}
+        pagination={{clickable:true}}
+        spaceBetween={18}
+        slidesPerView={2}
+        breakpoints={{
+          640:{slidesPerView:3},
+          900:{slidesPerView:4},
+          1200:{slidesPerView:5}
+        }}
+      >
+        {products.map(product => (
+          <SwiperSlide key={product._id}>
+            <ProductCard
+              product={product}
+              {...actions}
+            />
+          </SwiperSlide>
+        ))}
+      </Swiper>
+
+    </section>
+  );
+}
