@@ -1,0 +1,42 @@
+.nm-category-availability {
+  color: #6b7280;
+  font-size: 13px;
+  text-align: center;
+  margin: -6px 15px 20px;
+}
+
+.nm-catalog-empty {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 30px 20px;
+  border: 1px dashed #ddd8d0;
+  border-radius: 12px;
+  background: #fff;
+  color: #64748b;
+  text-align: center;
+}
+
+.nm-catalog-empty svg {
+  color: var(--primary, #ff851b);
+}
+
+.nm-catalog-empty strong {
+  color: #182433;
+  font-size: 19px;
+}
+
+.nm-catalog-empty p {
+  font-size: 14px;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .nm-catalog-empty {
+    min-height: 145px;
+    padding: 20px 12px;
+  }
+}

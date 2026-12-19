@@ -102,7 +102,7 @@ export default function Hero({ banners, onCategory, demo }) {
               </SwiperSlide>
             ))}
           </Swiper>
-        ) : demo ? (
+        ) : (
           <Swiper
             modules={[Autoplay, Pagination]}
             pagination={{clickable:true}}
@@ -120,7 +120,8 @@ export default function Hero({ banners, onCategory, demo }) {
                     <button
                       onClick={() => onCategory(slide.category)}
                     >
-                      Shop Now <ArrowRight size={17}/>
+                      {demo ? "Shop Now" : "Explore Collection"}
+                      <ArrowRight size={17}/>
                     </button>
                   </div>
 
@@ -129,13 +130,6 @@ export default function Hero({ banners, onCategory, demo }) {
               </SwiperSlide>
             ))}
           </Swiper>
-        ) : (
-          <div className="demo-hero gold">
-            <div className="hero-copy">
-              <h1>Welcome to Nuurmart</h1>
-              <p>Discover our collection.</p>
-            </div>
-          </div>
         )}
 
       </div>

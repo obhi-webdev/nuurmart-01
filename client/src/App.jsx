@@ -1,3 +1,4 @@
+import "./styles/catalog-empty.css";
 import { useEffect, useRef, useState } from "react";
 import {
   ShoppingBag, ChevronLeft, ChevronRight,
@@ -17,10 +18,14 @@ import { getStoreData } from "./services/store";
 
 import {
   demoProducts,
-  demoCategories,
   demoSections,
   demoBrands
 } from "./data/demo";
+
+import {
+  defaultCategories,
+  defaultSections
+} from "./data/storefrontDefaults";
 
 import "./styles/store.css";
 import "./styles/meta-tracking.css";
@@ -100,17 +105,19 @@ export default function App() {
     ? demoProducts
     : store?.products || [];
 
-  const categories = demo
-    ? demoCategories
-    : store?.categories || [];
+  // Actual admin-managed data always takes priority.
 
-  const brands = demo
-    ? demoBrands
-    : store?.brands || [];
+  const categories = store?.categories?.length
+    ? store.categories
+    : defaultCategories;
 
-  const sections = demo
-    ? demoSections
-    : store?.sections || [];
+  const brands = store?.brands?.length
+    ? store.brands
+    : demo ? demoBrands : [];
+
+  const sections = store?.sections?.length
+    ? store.sections
+    : demo ? demoSections : defaultSections;
 
   const bestSelling = demo
     ? products.slice(0,4)
@@ -192,6 +199,10 @@ export default function App() {
   }
 
   function onAdd(product) {
+
+    if (product.demo && !import.meta.env.DEV) {
+      return;
+    }
 
     if (product.variants?.length) {
       return toast("Product variation selection is coming soon.");
@@ -341,6 +352,13 @@ export default function App() {
                   Featured Categories
                 </h2>
 
+                {!demo && !store.categories?.length && (
+                  <p className="nm-category-availability">
+                    Browse categories. Products will appear
+                    as they become available.
+                  </p>
+                )}
+
                 <div className="category-wrapper">
 
                   <button
@@ -388,13 +406,16 @@ export default function App() {
               </section>
             )}
 
-            {bestSelling.length > 0 && (
-              <section className="top-selling">
-                <h2 className="center-heading large">
-                  Top Selling Products
-                </h2>
+            <section className="top-selling">
+
+              <h2 className="center-heading large">
+                Top Selling Products
+              </h2>
+
+              {bestSelling.length > 0 ? (
 
                 <div className="top-selling-grid">
+
                   {bestSelling.map(product => (
                     <ProductCard
                       key={product._id}
@@ -404,9 +425,20 @@ export default function App() {
                       {...cardActions}
                     />
                   ))}
+
                 </div>
-              </section>
-            )}
+
+              ) : (
+
+                <div className="nm-catalog-empty">
+                  <ShoppingBag size={34}/>
+                  <strong>Products coming soon</strong>
+                  <p>Our best-selling products will appear here.</p>
+                </div>
+
+              )}
+
+            </section>
 
             {brands.length > 0 && (
               <section className="brands-section">
@@ -463,6 +495,7 @@ export default function App() {
                   title={section.title}
                   products={items}
                   combo={section.slug === "combo"}
+                  showEmpty={Boolean(store.sections?.length)}
                   onView={() => onCategory(section.slug)}
                   {...cardActions}
                 />
@@ -503,7 +536,9 @@ export default function App() {
 
               {filtered.length === 0 && (
                 <div className="status-message">
-                  No products found.
+                  {products.length === 0
+                    ? "Our product collection is coming soon."
+                    : "No products found."}
                 </div>
               )}
 

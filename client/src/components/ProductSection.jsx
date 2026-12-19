@@ -8,11 +8,12 @@ export default function ProductSection({
   title,
   products,
   combo = false,
+  showEmpty = false,
   onView,
   ...actions
 }) {
 
-  if (!products.length) return null;
+  if (!products.length && !showEmpty) return null;
 
   return (
     <section className={
@@ -32,6 +33,8 @@ export default function ProductSection({
         </button>
 
       </div>
+
+      {products.length ? (
 
       <Swiper
         modules={[Pagination]}
@@ -53,6 +56,14 @@ export default function ProductSection({
           </SwiperSlide>
         ))}
       </Swiper>
+
+      ) : (
+
+        <div className="nm-catalog-empty">
+          Products coming soon.
+        </div>
+
+      )}
 
     </section>
   );
