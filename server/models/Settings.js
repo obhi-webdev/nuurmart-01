@@ -58,6 +58,14 @@ const schema = new mongoose.Schema({
     type: Boolean,
     default: true
   },
+  metaPixelId: {
+    type: String,
+    default: ""
+  },
+  metaPixelEnabled: {
+    type: Boolean,
+    default: false
+  },
   seoTitle: String,
   seoDescription: String
 }, { timestamps: true });

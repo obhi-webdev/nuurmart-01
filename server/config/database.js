@@ -20,3 +20,8 @@ export async function connectDatabase() {
 
   console.log("MongoDB connected:", mongoose.connection.name);
 }
+
+
+export function databaseReady() {
+  return mongoose.connection.readyState === 1;
+}

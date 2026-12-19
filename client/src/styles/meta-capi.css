@@ -1,0 +1,115 @@
+.nm-capi {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  margin: 24px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.nm-capi-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #0866ff;
+  flex-wrap: wrap;
+}
+
+.nm-capi-header h2 {
+  color: #182433;
+  margin: 0 0 4px;
+}
+
+.nm-capi-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.nm-capi-status {
+  margin-left: auto;
+  color: #92400e;
+  background: #fff3d6;
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nm-capi-status.ready {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.nm-capi-token {
+  display: flex;
+  position: relative;
+  align-items: center;
+}
+
+.nm-capi-token input {
+  width: 100%;
+  padding-right: 45px;
+}
+
+.nm-capi-token button {
+  position: absolute;
+  right: 10px;
+  padding: 6px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: #64748b;
+}
+
+.nm-capi-security {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #effcf4;
+  color: #166534;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.nm-capi-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nm-capi-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #0866ff;
+  color: #fff;
+  background: #0866ff;
+  border-radius: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.nm-capi-actions button:last-child {
+  background: #fff;
+  color: #0866ff;
+}
+
+.nm-capi-actions button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .nm-capi {
+    padding: 15px;
+  }
+
+  .nm-capi-actions button {
+    width: 100%;
+  }
+}

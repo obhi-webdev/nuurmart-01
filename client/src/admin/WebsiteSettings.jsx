@@ -1,3 +1,4 @@
+import MetaCapiSettings from "./components/MetaCapiSettings";
 import {useEffect,useState} from "react";
 import {
   Save,Store,Palette,Phone,
@@ -28,6 +29,8 @@ const defaults = {
   insideDhakaCharge:80,
   outsideDhakaCharge:130,
   cashOnDelivery:true,
+  metaPixelId:"",
+  metaPixelEnabled:false,
   seoTitle:"",
   seoDescription:""
 };
@@ -101,6 +104,14 @@ export default function WebsiteSettings({
     setError("");
 
     try {
+
+      if (
+        form.metaPixelEnabled &&
+        !/^[0-9]{5,25}$/.test(form.metaPixelId.trim())
+      ) {
+        setError("Enter a valid Meta Pixel ID");
+        return;
+      }
 
       const payload = {
         ...form,
@@ -185,6 +196,7 @@ export default function WebsiteSettings({
     ["theme","Theme",Palette],
     ["contact","Contact & Social",Phone],
     ["delivery","Delivery",Truck],
+    ["marketing","Marketing & Tracking",Search],
     ["seo","SEO",Search]
   ];
 
@@ -394,6 +406,75 @@ export default function WebsiteSettings({
               <span>Store Currency</span>
               <input value="BDT — Bangladeshi Taka" readOnly/>
             </label>
+
+          </section>
+        )}
+
+        {tab==="marketing" && (
+          <section className="ws-panel">
+
+            <h2>Meta Pixel Integration</h2>
+
+            {field("Meta Pixel ID","metaPixelId")}
+
+            <label className="ws-toggle">
+              <div>
+                <strong>Enable Meta Pixel</strong>
+                <p>Track consenting website visitors.</p>
+              </div>
+
+              <input
+                type="checkbox"
+                checked={form.metaPixelEnabled}
+                onChange={e=>change(
+                  "metaPixelEnabled",e.target.checked
+                )}
+              />
+            </label>
+
+            <MetaCapiSettings
+              pixelId={form.metaPixelId}
+              pixelEnabled={form.metaPixelEnabled}
+            />
+
+            <h2>Supported Events</h2>
+
+            <div style={{
+              display:"grid",
+              gap:12
+            }}>
+              {[
+                ["PageView",true],
+                ["AddToCart",true],
+                ["AddToWishlist",true],
+                ["ViewContent",false],
+                ["InitiateCheckout",false],
+                ["Purchase",false]
+              ].map(([name,ready])=>(
+                <div key={name} style={{
+                  display:"flex",
+                  justifyContent:"space-between",
+                  padding:"12px",
+                  background:"#f7f8fa",
+                  borderRadius:6
+                }}>
+                  <strong>{name}</strong>
+                  <span style={{
+                    color:ready?"#168447":"#888"
+                  }}>
+                    {ready?"Supported":"Pending"}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <a
+              href="https://business.facebook.com/events_manager2/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open Meta Events Manager
+            </a>
 
           </section>
         )}

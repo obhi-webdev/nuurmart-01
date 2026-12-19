@@ -23,6 +23,9 @@ import {
 } from "./data/demo";
 
 import "./styles/store.css";
+import "./styles/meta-tracking.css";
+import MetaTracking from "./components/MetaTracking";
+import { trackProduct } from "./utils/metaPixel";
 import CollectionPage from "./pages/CollectionPage";
 
 export default function App() {
@@ -212,6 +215,8 @@ export default function App() {
 
     });
 
+    trackProduct("AddToCart", product);
+
     toast.success("Added to cart");
   }
 
@@ -221,6 +226,9 @@ export default function App() {
   }
 
   function onWishlist(product) {
+    if (!wishlist.includes(product._id)) {
+      trackProduct("AddToWishlist", product);
+    }
     setWishlist(old => old.includes(product._id)
       ? old.filter(id => id !== product._id)
       : [...old,product._id]
@@ -554,6 +562,11 @@ export default function App() {
         settings={settings}
         onCategory={onCategory}
         onNotice={onNotice}
+      />
+
+      <MetaTracking
+        settings={settings}
+        route={collectionSlug}
       />
 
       <button

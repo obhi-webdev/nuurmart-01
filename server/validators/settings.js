@@ -58,6 +58,12 @@ export const settingsSchema = z.object({
 
   cashOnDelivery: z.boolean(),
 
+  metaPixelId: z.string().trim()
+    .regex(/^(?:[0-9]{5,25})?$/)
+    .default(""),
+
+  metaPixelEnabled: z.boolean().default(false),
+
   seoTitle: text(150),
   seoDescription: text(500)
 

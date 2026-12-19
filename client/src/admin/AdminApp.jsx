@@ -48,6 +48,7 @@ const menu = [
   ["Reviews","reviews",Star],
   ["Media Library","media",Image],
   ["Branding","branding",Palette],
+  ["Marketing & Tracking","marketing",TicketPercent],
   ["Settings","settings",Settings]
 ];
 
@@ -274,10 +275,16 @@ export default function AdminApp() {
             <CatalogManager key={page} resource={page}/>
            ) : page === "banners" ? (
             <BannerManager/>
-          ) : ["branding","settings"].includes(page) ? (
+          ) : ["branding","settings","marketing"].includes(page) ? (
             <WebsiteSettings
               key={page}
-              initialTab={page === "branding" ? "branding" : "contact"}
+              initialTab={
+                page === "marketing"
+                  ? "marketing"
+                  : page === "branding"
+                    ? "branding"
+                    : "contact"
+              }
             />
           ) : (
             <section className="nm-panel">

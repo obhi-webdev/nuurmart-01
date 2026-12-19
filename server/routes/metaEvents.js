@@ -1,0 +1,252 @@
+import express from "express";
+import rateLimit from "express-rate-limit";
+import { z } from "zod";
+
+import Product from "../models/Product.js";
+import Settings from "../models/Settings.js";
+import MetaConfig from "../models/MetaConfig.js";
+
+import {
+  trustedOrigin
+} from "../middleware/adminAuth.js";
+
+import {
+  sendMetaEvent
+} from "../services/metaCapi.js";
+
+import {
+  buildMetaUserData,
+  buildEventURL
+} from "../services/metaEventData.js";
+
+const router = express.Router();
+
+const events = z.object({
+
+  eventName: z.enum([
+    "PageView",
+    "AddToCart",
+    "AddToWishlist"
+  ]),
+
+  eventId: z.string()
+    .regex(/^nm-[a-f0-9-]{32,64}$/i),
+
+  pixelId: z.string()
+    .regex(/^[0-9]{5,25}$/),
+
+  path: z.string().min(1).max(1024),
+
+  productId: z.string()
+    .regex(/^[a-f0-9]{24}$/i)
+    .optional()
+
+}).strict();
+
+const eventLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 120,
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+router.post(
+  "/events",
+  trustedOrigin,
+  eventLimiter,
+
+  async (req, res) => {
+
+    res.set("Cache-Control", "no-store");
+
+    try {
+
+      if (
+        req.cookies?.nuurmart_marketing_consent !==
+        "accepted"
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Marketing consent required"
+        });
+      }
+
+      const parsed = events.safeParse(req.body);
+
+      if (!parsed.success) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid tracking event"
+        });
+      }
+
+      const input = parsed.data;
+
+      const sourceURL = buildEventURL(
+        req.get("origin"),
+        input.path
+      );
+
+      if (!sourceURL) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid event source"
+        });
+      }
+
+      const [settings, config] = await Promise.all([
+
+        Settings.findOne({
+          key: "website"
+        }).select("metaPixelId metaPixelEnabled"),
+
+        MetaConfig.findById("meta")
+          .select("+encryptedToken")
+
+      ]);
+
+      if (
+        !settings?.metaPixelEnabled ||
+        !config?.enabled ||
+        !config.encryptedToken ||
+        settings.metaPixelId !== config.pixelId ||
+        input.pixelId !== config.pixelId
+      ) {
+        return res.status(204).end();
+      }
+
+      const userData = buildMetaUserData(req);
+
+      if (!userData.client_user_agent) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid browser"
+        });
+      }
+
+      const event = {
+        event_name: input.eventName,
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: input.eventId,
+        event_source_url: sourceURL,
+        action_source: "website",
+        user_data: userData
+      };
+
+      if (input.eventName !== "PageView") {
+
+        if (!input.productId) {
+          return res.status(400).json({
+            success: false,
+            message: "Product ID required"
+          });
+        }
+
+        const product = await Product.findOne({
+          _id: input.productId,
+          isActive: true
+        }).select(
+          "name regularPrice salePrice stock variants"
+        );
+
+        if (!product) {
+          return res.status(404).json({
+            success: false,
+            message: "Product unavailable"
+          });
+        }
+
+        if (
+          input.eventName === "AddToCart" &&
+          (
+            product.stock <= 0 ||
+            product.variants?.length
+          )
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "Product cannot be added"
+          });
+        }
+
+        const price =
+          product.salePrice ?? product.regularPrice;
+
+        const id = String(product._id);
+
+        event.custom_data = {
+          currency: "BDT",
+          value: price,
+          content_type: "product",
+          content_name: product.name,
+          content_ids: [id],
+          contents: [{
+            id,
+            quantity: 1,
+            item_price: price
+          }]
+        };
+      }
+
+      // Test Event Code must not be applied
+      // automatically to genuine customer traffic.
+      const origin = new URL(req.get("origin"));
+
+      const isLocalhost = [
+        "localhost",
+        "127.0.0.1",
+        "[::1]"
+      ].includes(origin.hostname);
+
+      // Never attach a test code to production customer traffic.
+
+      if (
+        isLocalhost &&
+        (
+          process.env.NODE_ENV === "production" ||
+          !config.testEventCode
+        )
+      ) {
+        return res.status(204).end();
+      }
+
+      const testEventCode = isLocalhost
+        ? config.testEventCode
+        : "";
+
+      const result = await sendMetaEvent(
+        config,
+        event,
+        testEventCode
+      );
+
+      if (!result.success) {
+
+        console.warn(
+          "Meta CAPI rejected event:",
+          input.eventName,
+          result.errorCode || "unknown"
+        );
+
+        return res.status(502).json({
+          success: false,
+          message: "Tracking delivery unsuccessful"
+        });
+      }
+
+      return res.json({
+        success: true,
+        eventId: input.eventId
+      });
+
+    } catch {
+
+      return res.status(502).json({
+        success: false,
+        message: "Tracking temporarily unavailable"
+      });
+    }
+  }
+);
+
+export default router;
