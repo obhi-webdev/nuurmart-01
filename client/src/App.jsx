@@ -1,3 +1,5 @@
+import "./styles/privacy-policy.css";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 import "./styles/catalog-empty.css";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -30,7 +32,7 @@ import {
 import "./styles/store.css";
 import "./styles/meta-tracking.css";
 import MetaTracking from "./components/MetaTracking";
-import { trackProduct } from "./utils/metaPixel";
+import { trackProduct, trackMeta } from "./utils/metaPixel";
 import CollectionPage from "./pages/CollectionPage";
 
 export default function App() {
@@ -124,6 +126,10 @@ export default function App() {
     : store?.bestSelling || [];
 
   const settings = store?.settings || {};
+
+  const isPrivacyPage =
+    window.location.pathname.replace(/\/+$/, "") ===
+    "/privacy-policy";
 
   // NUURMART_DYNAMIC_METADATA
 
@@ -296,7 +302,16 @@ export default function App() {
         query={query}
         setQuery={setQuery}
         onSearch={() => {
-          setActiveQuery(query.trim());
+
+          const term = query.trim();
+
+          setActiveQuery(term);
+
+          if (term && !demo) {
+            // Do not send raw search terms or personal information.
+            trackMeta("Search");
+          }
+
           openCollection("all");
         }}
         onCart={() => setDrawer(true)}
@@ -305,7 +320,15 @@ export default function App() {
         onNotice={onNotice}
       />
 
-      {collectionSlug && store ? (
+      <MetaTracking
+        settings={settings}
+        route={collectionSlug}
+        privacyPage={isPrivacyPage}
+      />
+
+      {isPrivacyPage ? (
+        <PrivacyPolicy settings={settings}/>
+      ) : collectionSlug && store ? (
         <CollectionPage
           key={collectionSlug + activeQuery}
           slug={collectionSlug}
@@ -599,10 +622,12 @@ export default function App() {
         onNotice={onNotice}
       />
 
-      <MetaTracking
-        settings={settings}
-        route={collectionSlug}
-      />
+      <div className="nm-privacy-footer">
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/privacy-policy#marketing-preferences">
+          Marketing Preferences
+        </a>
+      </div>
 
       <button
         className="floating-cart"

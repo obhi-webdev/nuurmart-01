@@ -447,6 +447,7 @@ export default function WebsiteSettings({
                 ["PageView",true],
                 ["AddToCart",true],
                 ["AddToWishlist",true],
+                ["Search",true],
                 ["ViewContent",false],
                 ["InitiateCheckout",false],
                 ["Purchase",false]

@@ -1,0 +1,116 @@
+.nm-privacy-page {
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 35px;
+  background: #fff;
+  border-radius: 14px;
+  color: #24352f;
+}
+
+.nm-privacy-page h1 {
+  font-size: 34px;
+  margin-bottom: 30px;
+}
+
+.nm-privacy-page section {
+  margin-bottom: 24px;
+}
+
+.nm-privacy-page h2 {
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.nm-privacy-page p {
+  font-size: 15px;
+  line-height: 1.85;
+  color: #53615b;
+  margin-bottom: 12px;
+}
+
+.nm-privacy-page a {
+  color: #b75b00;
+  text-decoration: underline;
+}
+
+.nm-inline-marketing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: static;
+  padding: 13px 18px;
+  margin: 12px auto;
+  width: calc(100% - 32px);
+  max-width: 1400px;
+  gap: 18px;
+  border: 1px solid #e3e8e4;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.nm-inline-marketing strong {
+  font-size: 13px;
+}
+
+.nm-inline-marketing p {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 3px 0 0;
+}
+
+.nm-inline-marketing a {
+  color: #965000;
+  text-decoration: underline;
+}
+
+.nm-inline-marketing-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.nm-inline-marketing-actions button {
+  border: 1px solid #d9dfdb;
+  border-radius: 6px;
+  background: #fff;
+  color: #24352f;
+  padding: 9px 13px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.nm-inline-marketing-actions button:last-child {
+  color: #fff;
+  border-color: #183d30;
+  background: #183d30;
+}
+
+.nm-privacy-footer {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  padding: 16px;
+  background: #fff;
+  border-top: 1px solid #e8e8e8;
+  font-size: 13px;
+}
+
+.nm-privacy-footer a {
+  text-decoration: underline;
+  color: #40534a;
+}
+
+@media (max-width: 600px) {
+
+  .nm-privacy-page {
+    margin: 20px 12px;
+    padding: 20px;
+  }
+
+  .nm-inline-marketing {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}

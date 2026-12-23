@@ -5,6 +5,9 @@ import settingsRoutes from "./routes/settings.js";
 import mediaRoutes from "./routes/media.js";
 import catalogRoutes from "./routes/catalog.js";
 import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import dotenv from "dotenv";
 import cors from "cors";
 import helmet from "helmet";
@@ -22,6 +25,27 @@ dotenv.config({ quiet: true });
 
 const app = express();
 
+const serveClient =
+  process.env.NUURMART_SERVE_CLIENT === "true";
+
+const currentDirectory = path.dirname(
+  fileURLToPath(import.meta.url)
+);
+
+const clientDirectory = path.resolve(
+  currentDirectory,
+  "../client/dist"
+);
+
+const indexFile = path.join(
+  clientDirectory,
+  "index.html"
+);
+
+if (serveClient && !existsSync(indexFile)) {
+  throw new Error("Frontend production build missing");
+}
+
 
 app.disable("x-powered-by");
 
@@ -29,7 +53,29 @@ if (process.env.VERCEL === "1") {
   app.set("trust proxy", 1);
 }
 
-app.use(helmet());
+app.use(helmet(
+  serveClient ? {
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: [
+          "'self'",
+          "https://connect.facebook.net"
+        ],
+        connectSrc: [
+          "'self'",
+          "https://*.facebook.com",
+          "https://*.facebook.net"
+        ],
+        imgSrc: [
+          "'self'",
+          "data:",
+          "blob:",
+          "https:"
+        ]
+      }
+    }
+  } : {}
+));
 
 app.use(cors({
   origin: process.env.CLIENT_URL || "http://localhost:5173",
@@ -51,12 +97,14 @@ app.use("/api", rateLimit({
   legacyHeaders: false
 }));
 
-app.get("/", (req, res) => {
-  res.json({
-    success: true,
-    message: "Nuurmart API is running"
+if (!serveClient) {
+  app.get("/", (req, res) => {
+    res.json({
+      success: true,
+      message: "Nuurmart API is running"
+    });
   });
-});
+}
 
 app.get("/api/health", (req, res) => {
   const connected =
@@ -80,6 +128,45 @@ app.use("/api/admin/settings", settingsRoutes);
 app.use("/api/admin/banners", bannerRoutes);
 app.use("/api/admin/marketing/meta", metaAdminRoutes);
 app.use("/api/admin", adminRoutes);
+
+// NUURMART HOSTINGER FRONTEND HOSTING
+
+if (serveClient) {
+
+  app.use((req, res, next) => {
+
+    if (
+      req.path === "/api" ||
+      req.path.startsWith("/api/")
+    ) {
+      return next();
+    }
+
+    return express.static(clientDirectory, {
+      index: false,
+      dotfiles: "ignore"
+    })(req, res, next);
+
+  });
+
+  app.use((req, res, next) => {
+
+    if (
+      !["GET", "HEAD"].includes(req.method) ||
+      req.path === "/api" ||
+      req.path.startsWith("/api/") ||
+      req.path.startsWith("/assets/") ||
+      path.extname(req.path) ||
+      !req.accepts("html")
+    ) {
+      return next();
+    }
+
+    res.set("Cache-Control", "no-cache");
+    res.sendFile(indexFile);
+
+  });
+}
 
 app.use((req, res) => {
   res.status(404).json({

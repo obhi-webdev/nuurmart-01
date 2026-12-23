@@ -10,8 +10,15 @@ import {
 const consentKey = "nuurmart_marketing_consent_v1";
 
 function getConsent() {
+
   try {
-    return localStorage.getItem(consentKey) || "";
+
+    const value = localStorage.getItem(consentKey);
+
+    return ["accepted", "rejected"].includes(value)
+      ? value
+      : "";
+
   } catch {
     return "";
   }
@@ -19,13 +26,11 @@ function getConsent() {
 
 export default function MetaTracking({
   settings,
-  route
+  route,
+  privacyPage = false
 }) {
-  const [consent, setConsent] =
-    useState(getConsent);
 
-  const [preferences, setPreferences] =
-    useState(false);
+  const [consent, setConsent] = useState(getConsent);
 
   const id = String(
     settings?.metaPixelId || ""
@@ -37,74 +42,122 @@ export default function MetaTracking({
     /^[0-9]{5,25}$/.test(id);
 
   useEffect(() => {
+
     if (!enabled || consent !== "accepted") {
       stopPixel();
       return;
     }
 
     initializePixel(id);
+
     trackPageView(window.location.pathname);
 
-  }, [enabled, id, consent, route]);
+  }, [enabled, id, consent, route, privacyPage]);
 
-  function updateConsent(value) {
-    try {
-      localStorage.setItem(consentKey, value);
-    } catch {
-      // Allow in-memory preference.
+  useEffect(() => {
+
+    function syncConsent(event) {
+
+      if (
+        event.key === consentKey ||
+        event.key === null
+      ) {
+
+        const value = getConsent();
+
+        if (value !== "accepted") {
+          stopPixel();
+        }
+
+        setConsent(value);
+      }
     }
 
-    if (value === "rejected") {
+    window.addEventListener("storage", syncConsent);
+
+    return () => {
+      window.removeEventListener("storage", syncConsent);
+    };
+
+  }, []);
+
+  function updateConsent(value) {
+
+    try {
+
+      localStorage.setItem(
+        consentKey,
+        value
+      );
+
+    } catch {
+      // Continue using the current tab preference.
+    }
+
+    if (value !== "accepted") {
       stopPixel();
     }
 
     setConsent(value);
-    setPreferences(false);
   }
 
-  if (!enabled) return null;
+  if (!privacyPage && (!enabled || consent)) {
+    return null;
+  }
 
   return (
-    <>
-      {(!consent || preferences) && (
-        <section className="nm-cookie-banner"
-          aria-label="Marketing cookie preferences">
+    <section
+      id="marketing-preferences"
+      className="nm-inline-marketing"
+      aria-label="Marketing preferences"
+    >
 
-          <strong>Cookie Preferences</strong>
+      <div>
 
-          <p>
-            Allow marketing tracking to help us measure
-            advertisements and improve relevant offers.
-            You can decline without affecting shopping.
+        <strong>Marketing Preferences</strong>
+
+        <p>
+          Allow Meta Pixel and server-side tracking
+          to help measure our advertisements.{" "}
+          <a href="/privacy-policy">
+            Privacy Policy
+          </a>
+        </p>
+
+        {privacyPage && (
+          <p role="status">
+
+            Current preference:{" "}
+
+            {consent === "accepted"
+              ? "Marketing allowed"
+              : consent === "rejected"
+                ? "Marketing declined"
+                : "Not selected"}
+
           </p>
+        )}
 
-          <div>
-            <button onClick={() =>
-              updateConsent("rejected")
-            }>
-              Decline
-            </button>
+      </div>
 
-            <button className="nm-cookie-accept"
-              onClick={() =>
-                updateConsent("accepted")
-              }>
-              Accept Marketing
-            </button>
-          </div>
+      <div className="nm-inline-marketing-actions">
 
-        </section>
-      )}
+        <button
+          type="button"
+          onClick={() => updateConsent("rejected")}
+        >
+          Decline
+        </button>
 
-      {consent && (
-        <div className="nm-cookie-settings">
-          <button onClick={() =>
-            setPreferences(value => !value)
-          }>
-            Cookie Preferences
-          </button>
-        </div>
-      )}
-    </>
+        <button
+          type="button"
+          onClick={() => updateConsent("accepted")}
+        >
+          Allow Marketing
+        </button>
+
+      </div>
+
+    </section>
   );
 }

@@ -7,7 +7,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "concurrently -k -n CLIENT,SERVER \"npm run dev --prefix client\" \"npm run dev --prefix server\"",
     "build": "npm run build --prefix client",
-    "start": "npm run start --prefix server"
+    "start": "npm run start --prefix server",
+    "build:hostinger": "npm ci --prefix client --include=dev && npm run build",
+    "start:hostinger": "node hostinger.cjs"
   },
   "keywords": [],
   "author": "",

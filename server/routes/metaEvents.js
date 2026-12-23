@@ -26,7 +26,8 @@ const events = z.object({
   eventName: z.enum([
     "PageView",
     "AddToCart",
-    "AddToWishlist"
+    "AddToWishlist",
+    "Search"
   ]),
 
   eventId: z.string()
@@ -133,7 +134,10 @@ router.post(
         user_data: userData
       };
 
-      if (input.eventName !== "PageView") {
+      if ([
+        "AddToCart",
+        "AddToWishlist"
+      ].includes(input.eventName)) {
 
         if (!input.productId) {
           return res.status(400).json({
