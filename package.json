@@ -2,13 +2,13 @@
   "name": "nuurmart-mern",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "hostinger.cjs",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "concurrently -k -n CLIENT,SERVER \"npm run dev --prefix client\" \"npm run dev --prefix server\"",
-    "build": "npm run build --prefix client",
-    "start": "npm run start --prefix server",
-    "build:hostinger": "npm ci --prefix client --include=dev && npm run build",
+    "build": "npm ci --prefix client --include=dev && npm run build --prefix client",
+    "start": "node hostinger.cjs",
+    "build:hostinger": "npm run build",
     "start:hostinger": "node hostinger.cjs"
   },
   "keywords": [],
