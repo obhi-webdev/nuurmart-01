@@ -1,13 +1,16 @@
+import collectionRoutes from "./collections.js";
 import express from "express";
 
 import Product from "../models/Product.js";
 import Category from "../models/Category.js";
 import Brand from "../models/Brand.js";
 import Banner from "../models/Banner.js";
-import HomeSection from "../models/HomeSection.js";
+import {resolveHomepageSections} from "../services/homepageSections.js";
 import Settings from "../models/Settings.js";
 
 const router = express.Router();
+
+router.use("/collections",collectionRoutes);
 
 router.get("/products", async (req, res, next) => {
   try {
@@ -57,6 +60,91 @@ router.get("/products", async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+
+router.post("/wishlist-products",async(req,res,next)=>{
+
+  try{
+
+    const ids=req.body?.productIds;
+
+    if(
+      !Array.isArray(ids) ||
+      ids.length>100 ||
+      ids.some(id=>
+        typeof id!=="string" ||
+        !/^[a-fA-F0-9]{24}$/.test(id)
+      )
+    ){
+
+      return res.status(400).json({
+
+        success:false,
+
+        message:"Invalid saved product list"
+
+      });
+
+    }
+
+    const productIds=[
+      ...new Set(ids.map(id=>id.toLowerCase()))
+    ];
+
+    const records=await Product.find({
+
+      _id:{$in:productIds},
+
+      isActive:true
+
+    })
+
+      .select(
+
+        "name slug mainImage images "+
+        "regularPrice salePrice stock badge "+
+        "variants._id variants.name "+
+        "variants.regularPrice variants.salePrice "+
+        "variants.stock"
+
+      )
+
+      .lean();
+
+    const byId=new Map(
+
+      records.map(product=>[
+        String(product._id),
+        product
+      ])
+
+    );
+
+    res.set("Cache-Control","no-store");
+
+    res.json({
+
+      success:true,
+
+      productIds,
+
+      products:productIds
+        .map(id=>byId.get(id))
+        .filter(Boolean),
+
+      unavailableIds:productIds.filter(
+        id=>!byId.has(id)
+      )
+
+    });
+
+  }catch(error){
+
+    next(error);
+
+  }
+
 });
 
 router.get("/products/:slug", async (req, res, next) => {
@@ -120,7 +208,7 @@ router.get("/banners", async (req, res, next) => {
 
 router.get("/homepage", async (req, res, next) => {
   try {
-    const [categories, brands, banners, sections, bestSelling] =
+    const [categories, brands, banners, home, bestSelling] =
       await Promise.all([
         Category.find({
           isActive: true,
@@ -135,12 +223,7 @@ router.get("/homepage", async (req, res, next) => {
           isActive: true
         }).sort({ sortOrder: 1, _id: 1 }),
 
-        HomeSection.find({
-          isActive: true
-        }).sort({ sortOrder: 1 }).populate({
-          path: "products",
-          match: { isActive: true }
-        }),
+        resolveHomepageSections(),
 
         Product.find({
           isActive: true,
@@ -153,7 +236,8 @@ router.get("/homepage", async (req, res, next) => {
       categories,
       brands,
       banners,
-      sections,
+      sections:home.sections,
+      sectionsConfigured:home.configured,
       bestSelling
     });
 

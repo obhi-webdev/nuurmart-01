@@ -1,0 +1,120 @@
+.nmt-track-page{
+max-width:780px!important;
+padding-top:45px;padding-bottom:60px
+}
+.nmt-heading{text-align:center;margin-bottom:30px}
+.nmt-heading-icon{
+width:72px;height:72px;border-radius:20px;
+display:grid;place-items:center;margin:0 auto 18px;
+background:#e8f2e9;color:#215f41
+}
+.nmt-heading h1{
+font-size:32px;margin:0 0 10px;color:#153d31
+}
+.nmt-heading p{
+max-width:460px;margin:auto;color:#6c756e;
+font-size:14px;line-height:1.7
+}
+.nmt-track-card{
+border:1px solid #e4e8e1;background:white;
+border-radius:16px;padding:28px;margin-bottom:22px;
+box-shadow:0 6px 25px #273d2206
+}
+.nmt-track-form{display:grid;gap:20px}
+.nmt-track-form label{
+display:grid;gap:8px;font-size:14px;
+font-weight:600;color:#303a32
+}
+.nmt-track-form input{
+width:100%;box-sizing:border-box;
+background:#fafbf9;border:1px solid #dce2da;
+padding:14px;border-radius:9px;font:inherit;
+font-weight:400;color:#253329;outline:none
+}
+.nmt-track-form input:focus{border-color:#39815a}
+.nmt-track-button{
+width:100%;justify-content:center;
+min-height:48px;gap:8px
+}
+.nmt-track-button:disabled{opacity:.6}
+.nmt-privacy{
+display:flex;justify-content:center;
+align-items:center;gap:7px;color:#798579;font-size:12px
+}
+.nmt-error{
+background:#fff0ef;color:#a73535;
+border-radius:8px;padding:13px;line-height:1.5;font-size:13px
+}
+.nmt-result-heading{
+display:flex;justify-content:space-between;
+align-items:flex-start;gap:15px;flex-wrap:wrap;
+padding-bottom:20px
+}
+.nmt-result-heading small,.nmt-result-heading p{
+font-size:12px;color:#728076
+}
+.nmt-result-heading h2{
+font-size:18px;margin:7px 0;overflow-wrap:anywhere
+}
+.nmt-status-badge{
+background:#e4f3e8;color:#236a42;
+padding:7px 12px;border-radius:6px;
+font-size:12px;text-transform:capitalize;font-weight:600
+}
+.nmt-status-badge.cancelled{
+background:#fce6e3;color:#a63e37
+}
+.nmt-payment{
+display:flex;justify-content:space-between;
+padding:14px;border-radius:8px;
+font-size:14px;background:#f5f7f3;margin-bottom:26px
+}
+.nmt-result h3{font-size:18px;margin-bottom:24px}
+.nmt-timeline{display:flex;flex-direction:column}
+.nmt-step{
+display:flex;position:relative;
+align-items:flex-start;gap:15px;min-height:95px
+}
+.nmt-step:not(:last-child)::after{
+content:"";position:absolute;left:21px;top:47px;
+bottom:3px;width:2px;background:#e3e9e2
+}
+.nmt-step.complete:not(:last-child)::after{background:#8dc6a0}
+.nmt-step-icon{
+width:44px;height:44px;flex:none;
+border-radius:50%;display:grid;place-items:center;
+background:#f1f3f0;color:#9ca69e
+}
+.nmt-step.complete .nmt-step-icon{
+background:#e1f3e7;color:#287948
+}
+.nmt-step.active .nmt-step-icon{
+background:#fff0db;color:#d98415;
+box-shadow:0 0 0 4px #fff8ef
+}
+.nmt-step-body{padding:4px 0 19px}
+.nmt-step-body strong{font-size:15px}
+.nmt-step-body p{
+font-size:13px;color:#778079;margin:5px 0
+}
+.nmt-step-body small{font-size:11px;color:#88938c}
+.nmt-step.waiting .nmt-step-body{color:#8d978f}
+.nmt-cancelled{
+display:flex;align-items:flex-start;gap:12px;
+background:#fff0ee;color:#a53b35;padding:15px;
+border-radius:9px;margin-bottom:25px
+}
+.nmt-cancelled p{font-size:13px;margin:5px 0}
+.nmt-refresh{
+display:flex;justify-content:center;gap:8px;width:100%
+}
+.nmt-back{
+display:block;text-align:center;color:#215d40;
+font-size:14px;text-decoration:none;margin-top:25px
+}
+@media(max-width:600px){
+.nmt-track-page{padding-top:26px}
+.nmt-heading h1{font-size:26px}
+.nmt-track-card{padding:18px}
+.nmt-result-heading h2{font-size:14px}
+}

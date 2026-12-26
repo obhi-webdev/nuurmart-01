@@ -21,6 +21,16 @@ const schema = new mongoose.Schema({
     ],
     default: "products"
   },
+  source: {
+    type: String,
+    enum: [
+      "manual",
+      "category",
+      "featured",
+      "best-selling",
+      "latest"
+    ]
+  },
   layout: {
     type: String,
     enum: ["grid", "slider", "horizontal", "banner"],

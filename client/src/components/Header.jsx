@@ -13,7 +13,9 @@ export default function Header({
   onCart,
   onWishlist,
   onCategory,
-  onNotice
+  onNotice,
+  customer,
+  onAccount
 }) {
   const navigation = [
     ["Offer Zone","offers"],
@@ -70,14 +72,14 @@ export default function Header({
 
           <div className="header-actions">
 
-            <button onClick={() => onNotice("Order tracking")}>
+            <button onClick={() => window.location.assign("/track-order")}>
               <MapPin/>
               <span>Track Order</span>
             </button>
 
-            <button onClick={() => onNotice("Customer account")}>
+            <button onClick={onAccount}>
               <UserRound/>
-              <span>Sign In</span>
+              <span>{customer ? "My Account" : "Sign In"}</span>
             </button>
 
             <button onClick={onWishlist}>

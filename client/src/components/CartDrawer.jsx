@@ -9,7 +9,7 @@ export default function CartDrawer({
   onClose,
   onChange,
   onRemove,
-  onNotice
+  onCheckout
 }) {
 
   const total = cart.reduce(
@@ -43,7 +43,7 @@ export default function CartDrawer({
           )}
 
           {cart.map(item => (
-            <div className="cart-item" key={item._id}>
+            <div className="cart-item" key={item.cartKey}>
 
               <div className="cart-item-image">
                 <ProductImage product={item}/>
@@ -51,19 +51,25 @@ export default function CartDrawer({
 
               <div className="cart-item-info">
                 <h3>{item.name}</h3>
+                {item.variantName && (
+                  <small>{item.variantName}</small>
+                )}
                 <strong>
                   {money(item.salePrice ?? item.regularPrice)}
                 </strong>
 
                 <div className="quantity-control">
 
-                  <button onClick={() => onChange(item._id,-1)}>
+                  <button onClick={() => onChange(item.cartKey,-1)}>
                     <Minus size={15}/>
                   </button>
 
                   <span>{item.quantity}</span>
 
-                  <button onClick={() => onChange(item._id,1)}>
+                  <button
+                    disabled={item.quantity >= item.stock}
+                    onClick={() => onChange(item.cartKey,1)}
+                  >
                     <Plus size={15}/>
                   </button>
 
@@ -72,7 +78,7 @@ export default function CartDrawer({
 
               <button
                 aria-label="Remove product"
-                onClick={() => onRemove(item._id)}
+                onClick={() => onRemove(item.cartKey)}
               >
                 <Trash2 size={18}/>
               </button>
@@ -91,7 +97,7 @@ export default function CartDrawer({
           <button
             className="primary-button"
             disabled={!cart.length}
-            onClick={() => onNotice("Checkout")}
+            onClick={onCheckout}
           >
             Proceed To Checkout
           </button>

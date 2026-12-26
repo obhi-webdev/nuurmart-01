@@ -27,8 +27,13 @@ export default function ProductCard({
   onBuy,
   onWishlist,
   wished = false,
+  wishlistBusy = false,
   horizontal = false
 }) {
+  const url = product.slug && !product.demo
+    ? "/products/" + encodeURIComponent(product.slug)
+    : "";
+
   const price = product.salePrice ?? product.regularPrice;
   const discount = Math.max(
     0,
@@ -60,12 +65,24 @@ export default function ProductCard({
           </span>
         )}
 
-        <ProductImage product={product}/>
+        {url ? (
+          <a href={url} className="nm-product-image-link">
+            <ProductImage product={product}/>
+          </a>
+        ) : (
+          <ProductImage product={product}/>
+        )}
 
         <button
           type="button"
           className={`wish-button ${wished ? "wished" : ""}`}
-          aria-label="Toggle wishlist"
+          aria-label={
+            wished
+              ? "Remove from wishlist"
+              : "Add to wishlist"
+          }
+          aria-pressed={wished}
+          disabled={wishlistBusy}
           onClick={() => onWishlist(product)}
         >
           <Heart size={19} fill={wished ? "currentColor" : "none"}/>
@@ -74,7 +91,13 @@ export default function ProductCard({
       </div>
 
       <div className="product-body">
-        <h3>{product.name}</h3>
+        <h3>
+          {url ? (
+            <a href={url} className="nm-product-name-link">
+              {product.name}
+            </a>
+          ) : product.name}
+        </h3>
 
         <div className="price-row">
           <strong>{money(price)}</strong>

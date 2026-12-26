@@ -9,6 +9,8 @@ export default function ProductSection({
   products,
   combo = false,
   showEmpty = false,
+  layout = "slider",
+  wishlist = [],
   onView,
   ...actions
 }) {
@@ -27,14 +29,35 @@ export default function ProductSection({
           {title}
         </h2>
 
-        <button onClick={onView}>
-          {combo ? "View All Combos" : "VIEW ALL ITEMS"}
-          <ArrowRight size={17}/>
-        </button>
+        {onView && (
+          <button onClick={onView}>
+            {combo ? "View All Combos" : "VIEW ALL ITEMS"}
+            <ArrowRight size={17}/>
+          </button>
+        )}
 
       </div>
 
       {products.length ? (
+        layout === "grid" || layout === "horizontal" ? (
+
+          <div className={
+            layout === "horizontal"
+              ? "top-selling-grid"
+              : "product-grid"
+          }>
+            {products.map(product=>(
+              <ProductCard
+                key={product._id}
+                product={product}
+                horizontal={layout==="horizontal"}
+                wished={wishlist.includes(String(product._id))}
+                {...actions}
+              />
+            ))}
+          </div>
+
+        ) : (
 
       <Swiper
         modules={[Pagination]}
@@ -51,11 +74,14 @@ export default function ProductSection({
           <SwiperSlide key={product._id}>
             <ProductCard
               product={product}
+              wished={wishlist.includes(String(product._id))}
               {...actions}
             />
           </SwiperSlide>
         ))}
       </Swiper>
+
+        )
 
       ) : (
 

@@ -1,3 +1,4 @@
+import useCatalog from "../hooks/useCatalog";
 import { useMemo, useState } from "react";
 import {
   ChevronRight, Minus, Plus,
@@ -74,10 +75,12 @@ export default function CollectionPage({
   brands = [],
   wishlist = [],
   search = "",
+
+  demo = false,
   ...actions
 }) {
 
-  const title =
+  const localTitle =
     names[slug] ||
     categories.find(c => c.slug === slug)?.name ||
     slug.replaceAll("-", " ");
@@ -109,7 +112,7 @@ export default function CollectionPage({
 
   }, [products, slug, wishlist, search]);
 
-  const ceiling = Math.max(
+  const localCeiling = Math.max(
     100,
     Math.ceil(
       Math.max(0, ...collection.map(priceOf)) / 100
@@ -124,7 +127,31 @@ export default function CollectionPage({
   const [visible, setVisible] = useState(20);
   const [mobileFilter, setMobileFilter] = useState(false);
 
-  const maxPrice = maximum ?? ceiling;
+  const remote=useCatalog({
+
+    slug,
+
+    search,
+
+    minimum,
+
+    maximum,
+
+    brands:selectedBrands,
+
+    flags:selectedFlags,
+
+    sort
+
+  },demo);
+
+  const ceiling=demo?localCeiling:remote.ceiling;
+
+  const maxPrice=maximum??ceiling;
+
+  const title=demo
+    ?localTitle
+    :remote.title||localTitle;
 
   const brandNames = [...new Set([
     ...brands.map(b => b.name),
@@ -151,7 +178,7 @@ export default function CollectionPage({
       flag.toLowerCase();
   }
 
-  const filtered = collection.filter(product => {
+  const localFiltered = collection.filter(product => {
 
     const price = priceOf(product);
 
@@ -173,26 +200,54 @@ export default function CollectionPage({
   });
 
   if (sort === "price-asc") {
-    filtered.sort((a,b) => priceOf(a)-priceOf(b));
+    localFiltered.sort((a,b) => priceOf(a)-priceOf(b));
   }
 
   if (sort === "price-desc") {
-    filtered.sort((a,b) => priceOf(b)-priceOf(a));
+    localFiltered.sort((a,b) => priceOf(b)-priceOf(a));
   }
 
   if (sort === "name-asc") {
-    filtered.sort((a,b) => a.name.localeCompare(b.name));
+    localFiltered.sort((a,b) => a.name.localeCompare(b.name));
   }
 
   if (sort === "name-desc") {
-    filtered.sort((a,b) => b.name.localeCompare(a.name));
+    localFiltered.sort((a,b) => b.name.localeCompare(a.name));
   }
 
   if (sort === "newest") {
-    filtered.sort((a,b) =>
+    localFiltered.sort((a,b) =>
       new Date(b.createdAt || 0) -
       new Date(a.createdAt || 0)
     );
+  }
+
+  const filtered=demo?localFiltered:remote.items;
+
+  const resultCount=demo?localFiltered.length:remote.total;
+
+  const loading=!demo&&remote.loading;
+
+  const requestError=demo?"":remote.error;
+
+  const hasMore=demo
+
+    ?visible<localFiltered.length
+
+    :remote.hasMore;
+
+  function loadMore(){
+
+    if(demo){
+
+      setVisible(value=>value+20);
+
+    }else{
+
+      remote.loadMore();
+
+    }
+
   }
 
   function clearFilters() {
@@ -337,7 +392,7 @@ export default function CollectionPage({
               className="mobile-apply-button"
               onClick={() => setMobileFilter(false)}
             >
-              Show {filtered.length} Products
+              Show {resultCount} Products
             </button>
 
           </aside>
@@ -379,14 +434,14 @@ export default function CollectionPage({
               </div>
 
               <span className="collection-result-count">
-                {filtered.length} Products
+                {resultCount} Products
               </span>
 
             </div>
 
             <div className="collection-product-grid">
 
-              {filtered.slice(0,visible).map(product => (
+              {(demo?filtered.slice(0,visible):filtered).map(product => (
                 <ProductCard
                   key={product._id}
                   product={product}
@@ -397,7 +452,33 @@ export default function CollectionPage({
 
             </div>
 
-            {!filtered.length && (
+            {loading && (
+
+              <div className="status-message" role="status">
+
+                Loading products...
+
+              </div>
+
+            )}
+
+            {requestError && (
+
+              <div className="collection-empty" role="alert">
+
+                <p>{requestError}</p>
+
+                <button className="outline-button" onClick={remote.retry}>
+
+                  Retry
+
+                </button>
+
+              </div>
+
+            )}
+
+            {!loading && !requestError && !filtered.length && (
               <div className="collection-empty">
 
                 <h3>No products found</h3>
@@ -414,12 +495,13 @@ export default function CollectionPage({
               </div>
             )}
 
-            {visible < filtered.length && (
+            {hasMore && !requestError && (
               <button
                 className="load-more"
-                onClick={() => setVisible(v => v+20)}
+                disabled={loading}
+                onClick={loadMore}
               >
-                LOAD MORE
+                {loading?"LOADING...":"LOAD MORE"}
               </button>
             )}
 

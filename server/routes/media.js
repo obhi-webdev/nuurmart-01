@@ -9,7 +9,9 @@ import {
 
 import {
   checkImageKit,
-  uploadImage
+  uploadImage,
+  listImages,
+  validateMediaQuery
 } from "../services/imagekit.js";
 
 const router = express.Router();
@@ -87,6 +89,55 @@ function validSignature(file) {
 }
 
 router.use(requireAdmin);
+
+const mediaListLimiter = rateLimit({
+  windowMs:60000,
+  limit:60,
+  standardHeaders:true,
+  legacyHeaders:false,
+  message:{
+    success:false,
+    message:"Too many media requests"
+  }
+});
+
+router.get(
+  "/files",
+  mediaListLimiter,
+  async(req,res)=>{
+
+    res.set("Cache-Control","private, no-store");
+
+    if(!validateMediaQuery(req.query)){
+
+      return res.status(400).json({
+        success:false,
+        message:"Invalid media filters"
+      });
+
+    }
+
+    try{
+
+      const result = await listImages(req.query);
+
+      res.json({
+        success:true,
+        ...result
+      });
+
+    }catch{
+
+      res.status(502).json({
+        success:false,
+        message:"Unable to load ImageKit media"
+      });
+
+    }
+
+  }
+);
+
 
 router.get("/status",async (req,res) => {
 

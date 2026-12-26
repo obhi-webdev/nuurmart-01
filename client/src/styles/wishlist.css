@@ -1,0 +1,122 @@
+
+.nw-page{
+  padding-top:28px;
+  padding-bottom:55px;
+  min-height:55vh
+}
+.nw-breadcrumb{
+  display:flex;
+  gap:10px;
+  color:#65756d;
+  font-size:14px;
+  margin-bottom:24px
+}
+.nw-breadcrumb a{
+  color:var(--navigation);
+  text-decoration:none
+}
+.nw-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:24px
+}
+.nw-heading h1{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0;
+  color:var(--navigation)
+}
+.nw-heading p{
+  color:#68766f;
+  margin-top:8px
+}
+.nw-account-notice{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#f0f6f1;
+  border:1px solid #dbe8df;
+  border-radius:12px;
+  padding:18px;
+  gap:16px;
+  margin-bottom:24px
+}
+.nw-account-notice p{
+  margin:5px 0 0;
+  color:#68766f;
+  font-size:14px
+}
+.nw-grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:20px
+}
+.nw-empty{
+  min-height:300px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:15px;
+  text-align:center;
+  background:#fff;
+  border-radius:14px;
+  padding:30px;
+  color:var(--navigation)
+}
+.nw-empty p{color:#68766f}
+.nw-unavailable{
+  margin-top:28px;
+  background:#fff;
+  border-radius:12px;
+  padding:20px
+}
+.nw-unavailable-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  border-top:1px solid #e8ece9;
+  padding:12px 0;
+  font-size:14px
+}
+.nw-error{
+  padding:15px;
+  background:#fff0ee;
+  color:#9c2e2e;
+  border-radius:10px
+}
+.nw-detail-button{
+  margin-top:16px;
+  min-height:44px
+}
+.nw-detail-button.saved{
+  color:#c43e45;
+  border-color:#e0a3a6
+}
+.wish-button:disabled{
+  cursor:wait;
+  opacity:.6
+}
+@media(max-width:1200px){
+  .nw-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .nw-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .nw-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px
+  }
+  .nw-heading h1{font-size:22px}
+  .nw-account-notice{
+    align-items:flex-start;
+    flex-direction:column
+  }
+  .nw-account-notice button{width:100%}
+  .nw-page{padding-top:18px}
+}

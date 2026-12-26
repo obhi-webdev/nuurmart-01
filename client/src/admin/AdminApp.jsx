@@ -1,3 +1,11 @@
+import HomepageBuilder from "./HomepageBuilder";
+import MediaLibrary from "./MediaLibrary";
+import ReviewManager from "./ReviewManager";
+import CouponManager from "./CouponManager";
+import SalesAnalytics from "./SalesAnalytics";
+import CustomerManager from "./CustomerManager";
+import InventoryManager from "./InventoryManager";
+import OrderManager from "./OrderManager";
 import BannerManager from "./BannerManager";
 import WebsiteSettings from "./WebsiteSettings";
 import { useEffect, useState } from "react";
@@ -36,6 +44,7 @@ import "../styles/admin.css";
 
 const menu = [
   ["Dashboard","",LayoutDashboard],
+  ["Sales Analytics","analytics",LayoutDashboard],
   ["Products","products",Package],
   ["Categories","categories",Layers],
   ["Brands","brands",Tag],
@@ -273,7 +282,23 @@ export default function AdminApp() {
             <Dashboard navigate={navigate}/>
           ) : ["products","categories","brands"].includes(page) ? (
             <CatalogManager key={page} resource={page}/>
-           ) : page === "banners" ? (
+           ) : page === "inventory" ? (
+            <InventoryManager/>
+          ) : page === "media" ? (
+            <MediaLibrary/>
+          ) : page === "homepage" ? (
+            <HomepageBuilder/>
+          ) : page === "reviews" ? (
+            <ReviewManager/>
+          ) : page === "offers" ? (
+            <CouponManager/>
+          ) : page === "analytics" ? (
+            <SalesAnalytics/>
+          ) : page === "customers" ? (
+            <CustomerManager/>
+          ) : page === "orders" ? (
+            <OrderManager/>
+          ) : page === "banners" ? (
             <BannerManager/>
           ) : ["branding","settings","marketing"].includes(page) ? (
             <WebsiteSettings

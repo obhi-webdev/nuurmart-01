@@ -7,16 +7,20 @@ import {
 } from "lucide-react";
 
 import { adminApi } from "../../services/admin";
+import MediaBrowser from "./MediaBrowser";
 
 export default function ImageUploader({
   value = "",
   onChange,
   folder = "media",
   multiple = false,
-  onUploadingChange
+  onUploadingChange,
+  showLibrary = true
 }) {
 
   const input = useRef(null);
+  const uploadLock = useRef(false);
+  const [libraryOpen,setLibraryOpen]=useState(false);
 
   const [uploading,setUploading] = useState(false);
   const [progress,setProgress] = useState(0);
@@ -24,14 +28,26 @@ export default function ImageUploader({
   const [dragging,setDragging] = useState(false);
 
   const images = multiple
-    ? value.split("\n").map(v=>v.trim()).filter(Boolean)
-    : value ? [value] : [];
+    ? (Array.isArray(value)
+        ? value
+        : String(value || "").split("\n")
+      )
+        .filter(v => typeof v === "string")
+        .map(v => v.trim())
+        .filter(Boolean)
+    : typeof value === "string" && value
+      ? [value]
+      : [];
 
   async function uploadFiles(fileList) {
 
-    if (uploading) return;
+    if (uploadLock.current) return;
 
-    const files = Array.from(fileList);
+    const files = Array.from(fileList || []);
+
+    if (input.current) {
+      input.current.value = "";
+    }
 
     if (!files.length) return;
 
@@ -65,6 +81,8 @@ export default function ImageUploader({
       }
     }
 
+    setLibraryOpen(false);
+    uploadLock.current = true;
     setUploading(true);
     onUploadingChange?.(true);
     setProgress(0);
@@ -102,7 +120,13 @@ export default function ImageUploader({
           }
         );
 
-        uploaded.push(data.image.url);
+        const url = data?.image?.url;
+
+        if (typeof url !== "string" || !url) {
+          throw new Error("Uploaded image URL missing");
+        }
+
+        uploaded.push(url);
 
         onChange(
           multiple
@@ -115,13 +139,43 @@ export default function ImageUploader({
 
     } catch(err) {
 
+      const status = err.response?.status;
+      const serverMessage = err.response?.data?.message;
+
+      const messages = {
+        400: "Invalid image or upload request",
+        401: "Session expired. Please log in again",
+        403: "Upload permission or website origin rejected",
+        404: "Upload API not available",
+        413: "Image exceeds hosting upload limit",
+        429: "Too many uploads. Please wait",
+        500: "Internal server error",
+        502: "Image hosting service unavailable",
+        503: "Service temporarily unavailable"
+      };
+
+      const message =
+        typeof serverMessage === "string" && serverMessage
+          ? serverMessage
+          : messages[status] ||
+            (err.code === "ECONNABORTED"
+              ? "Upload timed out"
+              : err.message === "Uploaded image URL missing"
+                ? err.message
+                : "Network or image upload error");
+
       setError(
-        err.response?.data?.message ||
-        "Image upload failed. Please try again."
+        status ? `${message} (HTTP ${status})` : message
       );
+
+      console.warn("Nuurmart upload failure", {
+        status: status || null,
+        code: err.code || null
+      });
 
     } finally {
 
+      uploadLock.current = false;
       setUploading(false);
       onUploadingChange?.(false);
 
@@ -216,6 +270,69 @@ export default function ImageUploader({
         <small>JPG, PNG, WEBP — Max 8 MB per image</small>
 
       </button>
+
+
+      {showLibrary && (
+
+        <>
+
+          <button
+            type="button"
+            className="nml-library-button"
+            disabled={uploading}
+            onClick={()=>setLibraryOpen(v=>!v)}
+          >
+            <ImageIcon size={18}/>
+
+            {libraryOpen
+              ? "Close Media Library"
+              : "Choose from Media Library"}
+
+          </button>
+
+          {libraryOpen && !uploading && (
+
+            <MediaBrowser
+              initialFolder={folder}
+              onSelect={url=>{
+
+                if(uploadLock.current)return;
+
+                if(multiple){
+
+                  if(images.includes(url)){
+                    return setError(
+                      "Image already selected"
+                    );
+                  }
+
+                  if(images.length>=20){
+                    return setError(
+                      "Maximum 20 gallery images"
+                    );
+                  }
+
+                  onChange(
+                    [...images,url].join("\n")
+                  );
+
+                }else{
+
+                  onChange(url);
+
+                }
+
+                setError("");
+                setLibraryOpen(false);
+
+              }}
+            />
+
+          )}
+
+        </>
+
+      )}
 
       {uploading && (
         <div className="nm-upload-progress">

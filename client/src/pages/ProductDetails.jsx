@@ -1,0 +1,345 @@
+import ProductReviews from "../components/ProductReviews";
+import {useEffect, useRef, useState} from "react";
+import {trackProduct} from "../utils/metaPixel";
+import {
+  ShoppingCart,
+  ShoppingBag,
+  ChevronRight,
+  Minus,
+  Plus,
+  Package,
+  Heart
+} from "lucide-react";
+
+import {getProduct} from "../services/store";
+import {money, ProductImage} from "../components/ProductCard";
+import "../styles/product-details.css";
+import "../styles/wishlist.css";
+
+export default function ProductDetails({
+  slug,
+  onAdd,
+  onBuy,
+  wishlist = [],
+  onWishlist,
+  wishlistBusy = false
+}) {
+
+  const [product,setProduct] = useState(null);
+  const [loading,setLoading] = useState(true);
+  const [error,setError] = useState("");
+  const [selectedImage,setSelectedImage] = useState(0);
+  const [variantId,setVariantId] = useState("");
+  const [quantity,setQuantity] = useState(1);
+
+  const viewedProduct = useRef("");
+
+  useEffect(() => {
+
+    const controller = new AbortController();
+
+    setLoading(true);
+    setError("");
+    setProduct(null);
+
+    getProduct(slug,controller.signal)
+      .then(data => {
+        if (controller.signal.aborted) return;
+        if (!data?._id) throw new Error("Product unavailable");
+        setProduct(data);
+      })
+      .catch(err => {
+        if (!controller.signal.aborted) {
+          setError(
+            err.response?.status === 404
+              ? "Product not found."
+              : "Unable to load product. Please try again."
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+
+  },[slug]);
+
+  useEffect(()=>{
+
+    if(!product || loading || error) return;
+
+    const fire=()=>{
+
+      if(viewedProduct.current===String(product._id)){
+        return;
+      }
+
+      if(trackProduct("ViewContent",product)){
+        viewedProduct.current=String(product._id);
+      }
+
+    };
+
+    fire();
+
+    window.addEventListener("nuurmart:meta-ready",fire);
+
+    return ()=>window.removeEventListener(
+      "nuurmart:meta-ready",fire
+    );
+
+  },[product,loading,error]);
+
+  if (loading) return (
+    <main className="site-container nm-detail-status">
+      Loading product...
+    </main>
+  );
+
+  if (error || !product) return (
+    <main className="site-container nm-detail-status">
+      <Package size={45}/>
+      <h2>{error || "Product unavailable"}</h2>
+      <a href="/">Continue Shopping</a>
+    </main>
+  );
+
+  const variants = product.variants || [];
+
+  const variant = variants.find(
+    item => String(item._id) === variantId
+  );
+
+  const selected = variant || product;
+  const price = selected.salePrice ?? selected.regularPrice;
+  const stock = Number(selected.stock || 0);
+
+  const available =
+    (!variants.length || Boolean(variant)) &&
+    stock > 0;
+
+  const images = Array.from(new Set(
+    [product.mainImage,...(product.images || [])]
+      .filter(url => typeof url === "string" && url)
+  ));
+
+  const discount = selected.regularPrice > 0
+    ? Math.max(0,Math.round(
+      (selected.regularPrice-price)/selected.regularPrice*100
+    ))
+    : 0;
+
+  return (
+    <main className="site-container nm-product-details">
+
+      <nav className="nm-product-breadcrumb">
+        <a href="/">Home</a>
+        <ChevronRight size={14}/>
+        <a href={"/collections/" + encodeURIComponent(
+          product.category?.slug || "all"
+        )}>
+          {product.category?.name || "Products"}
+        </a>
+        <ChevronRight size={14}/>
+        <span>{product.name}</span>
+      </nav>
+
+      <section className="nm-product-layout">
+
+        <div className="nm-product-gallery">
+
+          <div className="nm-product-main-image">
+
+            {images.length ? (
+              <img
+                src={images[selectedImage] || images[0]}
+                alt={product.name}
+              />
+            ) : (
+              <ProductImage product={product}/>
+            )}
+
+            {discount > 0 && (
+              <span className="nm-product-discount">
+                Save {discount}%
+              </span>
+            )}
+
+          </div>
+
+          {images.length > 1 && (
+            <div className="nm-product-thumbnails">
+              {images.map((url,index) => (
+                <button
+                  key={url}
+                  type="button"
+                  className={selectedImage === index ? "active" : ""}
+                  aria-label={`Show image ${index+1}`}
+                  aria-pressed={selectedImage === index}
+                  onClick={() => setSelectedImage(index)}
+                >
+                  <img src={url} alt={`Product image ${index+1}`}/>
+                </button>
+              ))}
+            </div>
+          )}
+
+        </div>
+
+        <div className="nm-product-info">
+
+          {product.brand?.name && (
+            <p className="nm-product-brand">{product.brand.name}</p>
+          )}
+
+          <h1>{product.name}</h1>
+
+          <div className="nm-product-price">
+            <strong>{money(price)}</strong>
+            {discount > 0 && <del>{money(selected.regularPrice)}</del>}
+          </div>
+
+          {product.shortDescription && (
+            <p className="nm-product-summary">
+              {product.shortDescription}
+            </p>
+          )}
+
+          {variants.length > 0 && (
+            <div className="nm-product-variants">
+
+              <h3>Select Variation</h3>
+
+              <div className="nm-variant-options">
+                {variants.map(item => (
+                  <button
+                    key={item._id}
+                    type="button"
+                    disabled={item.stock <= 0}
+                    aria-pressed={variantId === String(item._id)}
+                    className={variantId === String(item._id) ? "active" : ""}
+                    onClick={() => {
+                      setVariantId(String(item._id));
+                      setQuantity(1);
+                    }}
+                  >
+                    <strong>{item.name}</strong>
+                    <span>{money(item.salePrice ?? item.regularPrice)}</span>
+                    {item.stock <= 0 && <small>Out of stock</small>}
+                  </button>
+                ))}
+              </div>
+
+            </div>
+          )}
+
+          <p className={
+            "nm-product-stock " + (available ? "available" : "")
+          }>
+            {variants.length && !variant
+              ? "Please select a variation"
+              : available
+                ? `${stock} in stock`
+                : "Out of stock"}
+          </p>
+
+          <div className="nm-product-quantity">
+
+            <span>Quantity</span>
+
+            <div>
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                disabled={quantity <= 1}
+                onClick={() => setQuantity(n => Math.max(1,n-1))}
+              >
+                <Minus size={16}/>
+              </button>
+
+              <strong>{quantity}</strong>
+
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                disabled={!available || quantity >= stock}
+                onClick={() => setQuantity(n => Math.min(stock,n+1))}
+              >
+                <Plus size={16}/>
+              </button>
+            </div>
+
+          </div>
+
+          <div className="nm-product-purchase">
+
+            <button
+              className="outline-button"
+              disabled={!available}
+              onClick={() => onAdd(product,quantity,variantId)}
+            >
+              <ShoppingCart size={19}/>
+              Add To Cart
+            </button>
+
+            <button
+              className="primary-button"
+              disabled={!available}
+              onClick={() => onBuy(product,quantity,variantId)}
+            >
+              <ShoppingBag size={19}/>
+              Buy Now
+            </button>
+
+          </div>
+
+          <button
+            type="button"
+            className={
+              "outline-button nw-detail-button "+
+              (wishlist.includes(String(product._id))
+                ? "saved"
+                : "")
+            }
+            disabled={wishlistBusy}
+            aria-pressed={
+              wishlist.includes(String(product._id))
+            }
+            onClick={()=>onWishlist(product)}
+          >
+            <Heart
+              size={18}
+              fill={
+                wishlist.includes(String(product._id))
+                  ? "currentColor"
+                  : "none"
+              }
+            />
+            {wishlist.includes(String(product._id))
+              ? "Saved to Wishlist"
+              : "Save to Wishlist"}
+          </button>
+
+          {(variant?.sku || product.sku) && (
+            <p className="nm-product-sku">
+              SKU: {variant?.sku || product.sku}
+            </p>
+          )}
+
+        </div>
+
+      </section>
+
+      {product.description && (
+        <section className="nm-product-description">
+          <h2>Product Description</h2>
+          <p>{product.description}</p>
+        </section>
+      )}
+
+    <ProductReviews key={String(product._id)} productId={String(product._id)}/>
+
+    </main>
+  );
+}

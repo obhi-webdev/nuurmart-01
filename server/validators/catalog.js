@@ -21,6 +21,7 @@ const price = z.number().finite().min(0).max(100000000);
 const stock = z.number().int().min(0).max(10000000);
 
 const variant = z.object({
+  _id:id.optional(),
   name: z.string().trim().min(1).max(100),
   sku: z.string().trim().max(100).optional(),
   regularPrice: price,

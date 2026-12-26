@@ -1,0 +1,167 @@
+.hb-panel {
+  color:#24312e;
+}
+
+.hb-form {
+  display:grid;
+  gap:18px;
+  background:#f8faf9;
+  border:1px solid #dfe5e1;
+  border-radius:14px;
+  padding:24px;
+  margin:22px 0;
+}
+
+.hb-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.hb-form label {
+  display:grid;
+  gap:8px;
+  font-size:14px;
+  font-weight:600;
+}
+
+.hb-form input:not([type=checkbox]),
+.hb-form select {
+  width:100%;
+  padding:12px;
+  border:1px solid #d5ded8;
+  border-radius:8px;
+  background:white;
+  font:inherit;
+  color:#24312e;
+}
+
+.hb-form .hb-check,
+.hb-options label {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.hb-options {
+  display:grid;
+  gap:12px;
+  max-height:260px;
+  overflow:auto;
+  background:#fff;
+  border:1px solid #dce5df;
+  border-radius:8px;
+  padding:15px;
+}
+
+.hb-selected {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.hb-selected span {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:#e5f2eb;
+  border-radius:6px;
+  padding:7px 10px;
+  font-size:13px;
+}
+
+.hb-selected button {
+  border:0;
+  background:none;
+  cursor:pointer;
+  font-size:18px;
+}
+
+.hb-card {
+  background:white;
+  border:1px solid #dfe5e1;
+  border-radius:12px;
+  padding:18px;
+  margin:14px 0;
+}
+
+.hb-card-info {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.hb-card h3 {
+  margin:0;
+  font-size:17px;
+}
+
+.hb-card p {
+  margin:6px 0;
+  font-size:13px;
+  color:#64748b;
+}
+
+.hb-actions {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.hb-card .hb-actions button {
+  display:inline-flex;
+  align-items:center;
+  padding:8px 13px;
+  border:1px solid #d9e1dc;
+  border-radius:7px;
+  background:white;
+  cursor:pointer;
+}
+
+.hb-panel button:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.hb-status {
+  color:#64748b;
+  background:#f1f5f9;
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:12px;
+}
+
+.hb-status.active {
+  color:#166534;
+  background:#dcfce7;
+}
+
+.hb-banner {
+  display:block;
+  width:100%;
+  max-height:220px;
+  object-fit:contain;
+  border-radius:8px;
+  margin-bottom:15px;
+}
+
+.hb-empty {
+  padding:40px 15px;
+  text-align:center;
+  color:#64748b;
+}
+
+.hb-empty svg {
+  margin:auto;
+  color:#ff851b;
+}
+
+@media(max-width:600px) {
+  .hb-grid {grid-template-columns:1fr;}
+  .hb-form {padding:15px;}
+  .hb-card {padding:14px;}
+}

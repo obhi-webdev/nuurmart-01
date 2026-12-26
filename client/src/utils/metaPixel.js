@@ -100,7 +100,13 @@ export function initializePixel(id) {
 
   window.fbq("consent", "grant");
 
+  const changed = activeId !== id;
+
   activeId = id;
+
+  if(changed){
+    window.dispatchEvent(new Event("nuurmart:meta-ready"));
+  }
 }
 
 export function stopPixel() {
@@ -115,7 +121,7 @@ export function stopPixel() {
   lastPage = "";
 }
 
-function sendServerEvent(eventName, eventId, productId) {
+function sendServerEvent(eventName, eventId, details) {
 
   if (!activeId) return;
 
@@ -128,7 +134,7 @@ function sendServerEvent(eventName, eventId, productId) {
 
     path: window.location.pathname,
 
-    ...(productId ? { productId } : {})
+    ...details
   };
 
   // Tracking interruptions must never block shopping.
@@ -174,10 +180,10 @@ function sendServerEvent(eventName, eventId, productId) {
 export function trackMeta(
   event,
   params = {},
-  productId
+  details = {}
 ) {
 
-  if (!activeId) return;
+  if (!activeId) return false;
 
   const eventId = createEventId();
 
@@ -198,7 +204,9 @@ export function trackMeta(
     // Server tracking remains available.
   }
 
-  sendServerEvent(event, eventId, productId);
+  sendServerEvent(event, eventId, details);
+
+  return true;
 }
 
 export function trackPageView(path) {
@@ -210,36 +218,267 @@ export function trackPageView(path) {
   trackMeta("PageView");
 }
 
-export function trackProduct(event, product) {
 
-  if (!product || product.demo) return;
+function validProductId(value){
 
-  const id = String(product._id || "");
+  return /^[a-f0-9]{24}$/i.test(String(value || ""));
 
-  if (!/^[a-f0-9]{24}$/i.test(id)) return;
+}
 
-  const price = Number(
-    product.salePrice ?? product.regularPrice
-  );
+export function trackProduct(
+  event,
+  product,
+  quantity=1,
+  variantId=""
+){
 
-  if (!Number.isFinite(price) || price < 0) {
-    return;
+  if(
+    !activeId ||
+    !product ||
+    product.demo ||
+    !validProductId(product._id)
+  ){
+    return false;
   }
 
-  trackMeta(event, {
+  if(
+    !Number.isInteger(quantity) ||
+    quantity<1 ||
+    quantity>100
+  ){
+    return false;
+  }
 
-    content_ids: [id],
-    content_name: product.name,
-    content_type: "product",
+  const variant=variantId
+    ? product.variants?.find(
+        item=>String(item._id)===String(variantId)
+      )
+    : null;
 
-    contents: [{
+  if(variantId && !variant) return false;
+
+  if(
+    event==="AddToCart" &&
+    product.variants?.length &&
+    !variant
+  ){
+    return false;
+  }
+
+  const selected=variant || product;
+
+  const price=Number(
+    selected.salePrice ?? selected.regularPrice
+  );
+
+  if(!Number.isFinite(price) || price<0){
+    return false;
+  }
+
+  const minor=Math.round(price*100);
+
+  if(!Number.isSafeInteger(minor*quantity)){
+    return false;
+  }
+
+  const id=String(product._id);
+
+  return trackMeta(event,{
+
+    content_ids:[id],
+    content_name:product.name,
+    content_type:"product",
+
+    contents:[{
       id,
-      quantity: 1,
-      item_price: price
+      quantity,
+      item_price:minor/100
     }],
 
-    value: price,
-    currency: "BDT"
+    num_items:quantity,
+    currency:"BDT",
+    value:minor*quantity/100
 
-  }, id);
+  },{
+    productId:id,
+    quantity,
+    ...(variantId
+      ? {variantId:String(variantId)}
+      : {})
+  });
+
+}
+
+export function trackCheckout(quote){
+
+  if(
+    !activeId ||
+    !Array.isArray(quote?.items) ||
+    !quote.items.length
+  ){
+    return false;
+  }
+
+  const items=[];
+  const contents=[];
+
+  let totalMinor=0;
+  let totalQuantity=0;
+
+  for(const item of quote.items){
+
+    const id=String(item.productId || "");
+    const quantity=item.quantity;
+    const priceMinor=item.unitPriceMinor;
+
+    if(
+      !validProductId(id) ||
+      !Number.isInteger(quantity) ||
+      quantity<1 ||
+      !Number.isSafeInteger(priceMinor) ||
+      priceMinor<0
+    ){
+      return false;
+    }
+
+    const variantId=item.variantId
+      ? String(item.variantId)
+      : "";
+
+    if(variantId && !validProductId(variantId)){
+      return false;
+    }
+
+    items.push({
+      productId:id,
+      quantity,
+      ...(variantId?{variantId}:{})
+    });
+
+    contents.push({
+      id,
+      quantity,
+      item_price:priceMinor/100
+    });
+
+    totalMinor+=priceMinor*quantity;
+    totalQuantity+=quantity;
+
+  }
+
+  if(
+    !Number.isSafeInteger(totalMinor) ||
+    totalMinor!==quote.subtotalMinor ||
+    totalQuantity>100
+  ){
+    return false;
+  }
+
+  return trackMeta("InitiateCheckout",{
+
+    content_type:"product",
+    content_ids:[...new Set(contents.map(item=>item.id))],
+    contents,
+    num_items:totalQuantity,
+    value:totalMinor/100,
+    currency:"BDT"
+
+  },{items});
+
+}
+
+
+const observedPurchases=new Set();
+
+export function trackPurchase(order){
+
+  const tracking=order?.purchaseTracking;
+
+  if(
+    !activeId ||
+    !window.fbq ||
+    !tracking ||
+    tracking.pixelId!==activeId ||
+    !/^nm-[a-f0-9]{64}$/.test(tracking.eventId || "") ||
+    tracking.customData?.currency!=="BDT" ||
+    !Number.isFinite(tracking.customData?.value) ||
+    tracking.customData.value<0 ||
+    !Array.isArray(tracking.customData.contents) ||
+    !tracking.customData.contents.length ||
+    !Number.isFinite(tracking.eventTime) ||
+    Date.now()/1000-tracking.eventTime>86400
+  ){
+    return false;
+  }
+
+  const id=tracking.eventId;
+
+  const key="nuurmart_purchase_"+id;
+
+  if(observedPurchases.has(id)){
+    return true;
+  }
+
+  try{
+
+    if(localStorage.getItem(key)){
+      observedPurchases.add(id);
+      return true;
+    }
+
+  }catch{
+    // In-memory protection remains available.
+  }
+
+  observedPurchases.add(id);
+
+  try{
+
+    window.fbq(
+      "trackSingle",
+      activeId,
+      "Purchase",
+      tracking.customData,
+      {eventID:id}
+    );
+
+  }catch{
+
+    observedPurchases.delete(id);
+
+    return false;
+
+  }
+
+  try{
+
+    localStorage.setItem(key,String(Date.now()));
+
+    // Remove expired deduplication markers.
+
+    for(let i=localStorage.length-1;i>=0;i--){
+
+      const stored=localStorage.key(i);
+
+      if(
+        stored?.startsWith("nuurmart_purchase_") &&
+        Date.now()-Number(localStorage.getItem(stored))
+          >7*86400000
+      ){
+
+        localStorage.removeItem(stored);
+
+      }
+
+    }
+
+  }catch{
+    // Purchase tracking must not block the checkout interface.
+  }
+
+  // Server Purchase is sent by the confirmed order API.
+  // Never send a second server event through the browser endpoint.
+
+  return true;
+
 }

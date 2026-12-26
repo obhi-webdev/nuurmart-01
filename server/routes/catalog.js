@@ -5,6 +5,11 @@ import Product from "../models/Product.js";
 import Category from "../models/Category.js";
 import Brand from "../models/Brand.js";
 import HomeSection from "../models/HomeSection.js";
+import Order from "../models/Order.js";
+
+import {
+  prepareProductUpdate
+} from "../services/productUpdate.js";
 
 import {
   requireAdmin,
@@ -225,6 +230,13 @@ router.post("/:resource", async (req,res,next) => {
       });
     }
 
+    if (
+      type === "products" &&
+      parsed.data.variants.some(variant=>variant._id)
+    ) {
+      fail(400,"New variations cannot supply existing IDs");
+    }
+
     await checkReferences(type,parsed.data);
 
     const item = await model.create(parsed.data);
@@ -262,6 +274,68 @@ router.put("/:resource/:id", async (req,res,next) => {
       parsed.data,
       item._id
     );
+
+    if(type === "products") {
+
+      let updated;
+
+      await mongoose.connection.transaction(
+        async session=>{
+
+          const current = await Product.findById(req.params.id)
+            .session(session);
+
+          if(!current) {
+            fail(404,"Product not found");
+          }
+
+          const prepared = await prepareProductUpdate(
+
+            current,
+
+            parsed.data,
+
+            async variantId=>{
+
+              const activeOrder = await Order.exists({
+
+                status:{
+                  $in:[
+                    "pending",
+                    "confirmed",
+                    "processing",
+                    "shipped"
+                  ]
+                },
+
+                items:{
+                  $elemMatch:{
+                    productId:current._id,
+                    variantId:variantId || null
+                  }
+                }
+
+              }).session(session);
+
+              return Boolean(activeOrder);
+            }
+          );
+
+          current.set(prepared);
+
+          await current.save({session});
+
+          updated = current;
+
+        },
+        {readPreference:"primary"}
+      );
+
+      return res.json({
+        success:true,
+        item:updated
+      });
+    }
 
     item.set(parsed.data);
 

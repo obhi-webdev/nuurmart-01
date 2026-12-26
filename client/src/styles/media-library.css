@@ -1,0 +1,208 @@
+.nml-page,.nml-browser{
+  min-width:0;
+}
+
+.nml-browser,.nml-upload-panel{
+  padding:16px;
+  border:1px solid #e4e7eb;
+  border-radius:12px;
+  background:#fff;
+}
+
+.nml-upload-panel{
+  display:grid;
+  gap:14px;
+  margin:18px 0 26px;
+}
+
+.nml-upload-panel label{
+  display:grid;
+  gap:8px;
+  max-width:350px;
+  font-size:14px;
+  font-weight:600;
+}
+
+.nml-toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin-bottom:16px;
+}
+
+.nml-toolbar select,
+.nml-toolbar input,
+.nml-upload-panel select,
+.nml-url{
+  padding:10px;
+  border:1px solid #d9dee5;
+  border-radius:8px;
+  background:#fff;
+  color:#344054;
+  min-width:0;
+  font:inherit;
+}
+
+.nml-search{
+  display:flex;
+  flex:1;
+  min-width:170px;
+  gap:5px;
+}
+
+.nml-search input{
+  flex:1;
+  width:100%;
+}
+
+.nml-browser button,
+.nml-library-button,
+.nml-upload-panel>button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:9px 12px;
+  border:1px solid #dfe3e8;
+  border-radius:8px;
+  background:#fff;
+  color:#344054;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.nml-browser button:disabled,
+.nml-library-button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.nml-library-button{
+  width:100%;
+  margin:10px 0;
+  color:#116b47;
+  background:#f0fbf5;
+  border-color:#bce3cd;
+}
+
+.nml-grid{
+  display:grid;
+  grid-template-columns:
+    repeat(auto-fill,minmax(min(170px,100%),1fr));
+  gap:14px;
+}
+
+.nml-card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #e4e7eb;
+  border-radius:10px;
+}
+
+.nml-preview{
+  display:block;
+  aspect-ratio:1;
+  overflow:hidden;
+  background:#f4f6f7;
+}
+
+.nml-preview img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+}
+
+.nml-card-body{
+  display:grid;
+  gap:8px;
+  padding:10px;
+}
+
+.nml-card-body strong{
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  font-size:13px;
+}
+
+.nml-card-body small,
+.nml-upload-panel small{
+  color:#667085;
+  font-size:12px;
+}
+
+.nml-url{
+  width:100%;
+  box-sizing:border-box;
+  font-size:11px;
+}
+
+.nml-actions{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.nml-actions a{
+  color:#53606b;
+  padding:8px;
+}
+
+.nml-browser .nml-primary{
+  flex:1;
+  background:#116b47;
+  border-color:#116b47;
+  color:#fff;
+}
+
+.nml-empty{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  min-height:170px;
+  gap:12px;
+  color:#78828c;
+}
+
+.nml-pagination{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  margin-top:20px;
+  font-size:13px;
+}
+
+.nml-notice{
+  color:#116b47;
+  font-size:13px;
+}
+
+@media(max-width:600px){
+
+  .nml-browser{
+    padding:10px;
+  }
+
+  .nml-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+
+  .nml-toolbar select{
+    width:100%;
+  }
+
+  .nml-search{
+    flex-basis:75%;
+  }
+
+  .nml-card-body{
+    padding:8px;
+  }
+
+}

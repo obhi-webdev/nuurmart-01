@@ -44,9 +44,13 @@ export default function PrivacyPolicy({ settings = {} }) {
 
         <p>
           Supported tracking events currently include
-          PageView, Search, AddToCart and AddToWishlist.
-          Additional commerce events may be introduced
-          when the corresponding website functions are available.
+          PageView, ViewContent, Search, AddToCart,
+          AddToWishlist, InitiateCheckout and Purchase.
+          With marketing permission, we may share product
+          identifiers, quantities, prices, currency and
+          order value for advertising measurement.
+          Customer names, phone numbers and delivery addresses
+          are not included in our Purchase event payload.
         </p>
 
         <p>
@@ -81,7 +85,7 @@ export default function PrivacyPolicy({ settings = {} }) {
         <h2>5. Third-Party Services</h2>
 
         <p>
-          Nuurmart uses service providers including Vercel
+          Nuurmart uses service providers including Hostinger and Vercel
           for hosting, MongoDB Atlas for database services,
           ImageKit for media management and Meta for
           permitted marketing measurement.

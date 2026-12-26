@@ -1,0 +1,114 @@
+.nm-inventory-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.nm-inventory-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #dce3de;
+  border-radius: 7px;
+  color: #52645c;
+  background: white;
+  padding: 11px 17px;
+  cursor: pointer;
+}
+
+.nm-inventory-tabs button.active {
+  background: #113c2e;
+  color: white;
+  border-color: #113c2e;
+}
+
+.nm-inventory-stock {
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nm-stock-good {
+  background: #e4f4e9;
+  color: #24743f;
+}
+
+.nm-stock-low {
+  background: #fff0d5;
+  color: #996419;
+}
+
+.nm-stock-out {
+  background: #fde8e8;
+  color: #b13737;
+}
+
+.nm-inventory-success {
+  background: #e4f4e9;
+  color: #236a39;
+  padding: 13px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+.nm-inventory-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: #071b1290;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+}
+
+.nm-inventory-modal {
+  width: min(100%,450px);
+  background: white;
+  border-radius: 14px;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.nm-inventory-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nm-inventory-modal-header button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nm-inventory-current {
+  padding: 14px;
+  border-radius: 7px;
+  background: #f2f6f2;
+}
+
+.nm-inventory-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.nm-inventory-modal input,
+.nm-inventory-modal textarea {
+  border: 1px solid #dbe1dd;
+  border-radius: 7px;
+  padding: 11px;
+  font: inherit;
+}
+
+.nm-inventory-modal textarea {
+  resize: vertical;
+}

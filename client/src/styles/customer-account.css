@@ -1,0 +1,332 @@
+.nca-page{
+  padding-top:48px;
+  padding-bottom:64px;
+  min-height:650px;
+}
+
+.nca-auth{
+  max-width:460px;
+  margin:0 auto;
+  padding:32px;
+  border:1px solid #e8e8e3;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:0 10px 36px #132a2010;
+}
+
+.nca-auth-intro{
+  text-align:center;
+  margin-bottom:24px;
+}
+
+.nca-account-icon,.nca-avatar{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:58px;
+  height:58px;
+  border-radius:16px;
+  color:var(--navigation,#062321);
+  background:#eef5ed;
+}
+
+.nca-account-icon{
+  margin:0 auto 16px;
+}
+
+.nca-auth h1,.nca-panel h1{
+  font-size:26px;
+  color:var(--navigation,#062321);
+  margin:0 0 10px;
+}
+
+.nca-auth-intro p,.nca-help{
+  font-size:13px;
+  line-height:1.6;
+  color:#6b7280;
+}
+
+.nca-auth-tabs{
+  display:flex;
+  padding:4px;
+  background:#f4f5f2;
+  border-radius:10px;
+  margin-bottom:24px;
+}
+
+.nca-auth-tabs button{
+  flex:1;
+  padding:11px 6px;
+  border:none;
+  background:transparent;
+  border-radius:8px;
+  cursor:pointer;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  color:#5f6c62;
+}
+
+.nca-auth-tabs button.active{
+  background:#fff;
+  box-shadow:0 2px 6px #00000008;
+  color:#102b23;
+}
+
+.nca-form{
+  display:grid;
+  gap:16px;
+}
+
+.nca-field{
+  display:grid;
+  gap:7px;
+  min-width:0;
+}
+
+.nca-field>span{
+  font-size:13px;
+  font-weight:600;
+  color:#253a31;
+}
+
+.nca-field input,
+.nca-field select,
+.nca-field textarea{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:13px 12px;
+  background:#fff;
+  border:1px solid #dce1dc;
+  border-radius:8px;
+  font:inherit;
+  font-size:14px;
+  color:#172c24;
+  outline:none;
+}
+
+.nca-field input:focus,
+.nca-field textarea:focus,
+.nca-field select:focus{
+  border-color:var(--primary,#ff851b);
+}
+
+.nca-field input[readonly]{
+  background:#f6f7f5;
+  color:#6b7280;
+}
+
+.nca-password{
+  position:relative;
+}
+
+.nca-password input{
+  padding-right:48px;
+}
+
+.nca-password button{
+  position:absolute;
+  top:0;
+  right:4px;
+  height:100%;
+  width:40px;
+  display:grid;
+  place-items:center;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  color:#66756e;
+}
+
+.nca-primary{
+  border:none;
+  border-radius:8px;
+  padding:13px 19px;
+  background:var(--navigation,#062321);
+  color:#fff;
+  cursor:pointer;
+  font:inherit;
+  font-weight:600;
+}
+
+.nca-primary:disabled,
+.nca-sidebar button:disabled,
+.nca-auth-tabs button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.nca-back,.nca-privacy{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:7px;
+  margin-top:20px;
+  color:#53645b;
+  font-size:13px;
+  text-decoration:none;
+}
+
+.nca-privacy{
+  margin-top:12px;
+  font-size:11px;
+}
+
+.nca-error,.nca-notice{
+  padding:12px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.nca-error{
+  background:#fff0ef;
+  color:#a82b25;
+}
+
+.nca-notice{
+  background:#edf8f0;
+  color:#16643b;
+}
+
+.nca-dashboard{
+  display:grid;
+  grid-template-columns:270px minmax(0,1fr);
+  gap:24px;
+  max-width:1100px;
+  margin:auto;
+  align-items:start;
+}
+
+.nca-sidebar,.nca-panel{
+  min-width:0;
+  border:1px solid #e5e7e2;
+  border-radius:14px;
+  background:#fff;
+}
+
+.nca-sidebar{
+  padding:16px;
+}
+
+.nca-user{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:6px 0 20px;
+  margin-bottom:12px;
+  border-bottom:1px solid #e8ebe6;
+}
+
+.nca-user>div:last-child{
+  min-width:0;
+}
+
+.nca-avatar{
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+  font-size:20px;
+  font-weight:700;
+}
+
+.nca-user strong,.nca-user small{
+  display:block;
+  overflow-wrap:anywhere;
+}
+
+.nca-user small{
+  margin-top:4px;
+  color:#6b7280;
+  font-size:11px;
+}
+
+.nca-sidebar nav{
+  display:grid;
+  gap:5px;
+}
+
+.nca-sidebar nav button{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:left;
+  border:0;
+  border-radius:8px;
+  padding:12px 10px;
+  background:transparent;
+  color:#5d6c63;
+  cursor:pointer;
+  font:inherit;
+  font-size:14px;
+}
+
+.nca-sidebar nav button.active{
+  color:#153d2c;
+  font-weight:600;
+  background:#edf5ee;
+}
+
+.nca-panel{
+  padding:32px;
+  min-height:430px;
+}
+
+.nca-panel h1{
+  margin-bottom:26px;
+}
+
+.nca-panel .nca-form{
+  max-width:600px;
+}
+
+.nca-panel .nca-error,
+.nca-panel .nca-notice{
+  margin-bottom:18px;
+}
+
+.nca-checkbox{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+}
+
+.nca-status{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:16px;
+  min-height:300px;
+  color:#53645b;
+}
+
+@media(max-width:760px){
+
+  .nca-page{
+    padding-top:24px;
+    padding-bottom:32px;
+    min-height:500px;
+  }
+
+  .nca-dashboard{
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+
+  .nca-sidebar nav{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .nca-panel,.nca-auth{
+    padding:22px;
+  }
+
+  .nca-auth h1,.nca-panel h1{
+    font-size:23px;
+  }
+
+}

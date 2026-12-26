@@ -1,0 +1,312 @@
+.nm-admin-orders {
+  color: #26352f;
+}
+
+.nm-admin-order-heading,
+.nm-admin-order-toolbar,
+.nm-admin-order-filters,
+.nm-admin-order-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.nm-admin-order-heading h1 {
+  font-size: 27px;
+  margin-bottom: 5px;
+}
+
+.nm-admin-order-heading p {
+  font-size: 13px;
+  color: #77817c;
+}
+
+.nm-admin-order-button,
+.nm-admin-order-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #dbe1dd;
+  border-radius: 7px;
+  background: #fff;
+  min-height: 38px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.nm-admin-order-primary {
+  background: #113c2e;
+  border-color: #113c2e;
+  color: white;
+}
+
+.nm-admin-order-button:disabled,
+.nm-admin-order-primary:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.nm-admin-order-filters form {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 230px;
+}
+
+.nm-admin-order-filters input,
+.nm-admin-order-filters select,
+.nm-admin-order-controls select {
+  background: #fff;
+  border: 1px solid #dbe1dd;
+  border-radius: 7px;
+  padding: 11px;
+  color: inherit;
+  min-width: 0;
+}
+
+.nm-admin-order-filters input {
+  flex: 1;
+}
+
+.nm-admin-order-table-wrap {
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #e0e5e1;
+  border-radius: 11px;
+}
+
+.nm-admin-order-table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+
+.nm-admin-order-table th {
+  padding: 16px 14px;
+  background: #f4f6f4;
+  color: #67736c;
+  font-size: 12px;
+}
+
+.nm-admin-order-table td {
+  padding: 17px 14px;
+  border-top: 1px solid #edf0ed;
+}
+
+.nm-admin-order-table small {
+  display: block;
+  margin-top: 5px;
+  color: #748078;
+}
+
+.nm-order-status {
+  display: inline-block;
+  padding: 5px 10px;
+  background: #edf0ee;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.nm-status-pending,
+.nm-status-unpaid {
+  background: #fff2d8;
+  color: #996019;
+}
+
+.nm-status-confirmed,
+.nm-status-processing,
+.nm-status-shipped {
+  background: #e8efff;
+  color: #345caa;
+}
+
+.nm-status-delivered,
+.nm-status-paid {
+  background: #e3f4e9;
+  color: #237541;
+}
+
+.nm-status-cancelled {
+  background: #fde8e8;
+  color: #b13737;
+}
+
+.nm-admin-order-empty {
+  background: #fff;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 15px;
+  padding: 60px 20px;
+  color: #748078;
+}
+
+.nm-admin-order-pagination {
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.nm-admin-order-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: white;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.nm-admin-order-controls > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nm-admin-invoice {
+  background: white;
+  border: 1px solid #e3e7e3;
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.nm-admin-invoice header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #e3e7e3;
+  overflow-wrap: anywhere;
+}
+
+.nm-admin-invoice h1 {
+  color: #113c2e;
+  font-size: 25px;
+}
+
+.nm-admin-invoice p {
+  color: #6f7973;
+  line-height: 1.7;
+}
+
+.nm-admin-invoice-address {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  padding: 25px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.nm-admin-invoice-address h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.nm-admin-invoice-total {
+  max-width: 320px;
+  margin: 25px 0 0 auto;
+}
+
+.nm-admin-invoice-total > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+}
+
+.nm-admin-invoice-total > div:last-child {
+  border-top: 1px solid #ddd;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.nm-admin-order-history {
+  padding: 22px;
+  background: white;
+  margin-top: 20px;
+  border-radius: 10px;
+}
+
+.nm-admin-order-history h2 {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+.nm-admin-order-history > div {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+
+@media(max-width:700px) {
+
+  .nm-admin-order-table {
+    min-width: 650px;
+  }
+
+  .nm-admin-invoice {
+    padding: 16px;
+  }
+
+  .nm-admin-invoice header,
+  .nm-admin-invoice-address {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media print {
+
+  body:has(.nm-admin-invoice) {
+    background: white !important;
+  }
+
+  body:has(.nm-admin-invoice) .nm-sidebar,
+  body:has(.nm-admin-invoice) .nm-admin-header,
+  .nm-admin-order-toolbar,
+  .nm-admin-order-controls,
+  .nm-admin-order-history {
+    display: none !important;
+  }
+
+  body:has(.nm-admin-invoice) .nm-admin-main,
+  body:has(.nm-admin-invoice) .nm-admin-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background: white !important;
+  }
+
+  .nm-admin-invoice {
+    padding: 10px;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .nm-admin-invoice .nm-admin-order-table {
+    min-width: 0;
+  }
+
+  .nm-admin-invoice .nm-admin-order-table-wrap {
+    overflow: visible;
+  }
+
+  .nm-admin-invoice tr {
+    break-inside: avoid;
+  }
+}

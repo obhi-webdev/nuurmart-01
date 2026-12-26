@@ -19,6 +19,13 @@ import {
   buildEventURL
 } from "../services/metaEventData.js";
 
+import {
+  MetaCommerceError,
+  buildProductLine,
+  buildCommerceData,
+  buildCheckoutEvent
+} from "../services/metaCommerce.js";
+
 const router = express.Router();
 
 const events = z.object({
@@ -27,7 +34,9 @@ const events = z.object({
     "PageView",
     "AddToCart",
     "AddToWishlist",
-    "Search"
+    "Search",
+    "ViewContent",
+    "InitiateCheckout"
   ]),
 
   eventId: z.string()
@@ -40,7 +49,23 @@ const events = z.object({
 
   productId: z.string()
     .regex(/^[a-f0-9]{24}$/i)
-    .optional()
+    .optional(),
+
+  variantId: z.string()
+    .regex(/^[a-f0-9]{24}$/i)
+    .optional(),
+
+  quantity: z.number()
+    .int().min(1).max(100)
+    .optional(),
+
+  items: z.array(
+    z.object({
+      productId:z.string().regex(/^[a-f0-9]{24}$/i),
+      variantId:z.string().regex(/^[a-f0-9]{24}$/i).optional(),
+      quantity:z.number().int().min(1).max(100)
+    }).strict()
+  ).min(1).max(100).optional()
 
 }).strict();
 
@@ -134,62 +159,72 @@ router.post(
         user_data: userData
       };
 
+      const loadProduct = async id =>
+        Product.findOne({
+          _id:id,
+          isActive:true
+        }).select(
+          "name isActive regularPrice salePrice stock variants"
+        ).lean();
+
       if ([
         "AddToCart",
-        "AddToWishlist"
+        "AddToWishlist",
+        "ViewContent"
       ].includes(input.eventName)) {
 
-        if (!input.productId) {
+        if (!input.productId || input.items) {
           return res.status(400).json({
-            success: false,
-            message: "Product ID required"
+            success:false,
+            message:"Invalid product tracking information"
           });
         }
 
-        const product = await Product.findOne({
-          _id: input.productId,
-          isActive: true
-        }).select(
-          "name regularPrice salePrice stock variants"
+        const product = await loadProduct(input.productId);
+
+        const line = buildProductLine(product,{
+          variantId:input.variantId,
+          quantity:input.quantity ?? 1,
+          requireStock:input.eventName==="AddToCart"
+        });
+
+        event.custom_data={
+          ...buildCommerceData([line]),
+          content_name:product.name
+        };
+
+      } else if(input.eventName==="InitiateCheckout") {
+
+        if(
+          !input.items ||
+          input.productId ||
+          input.variantId ||
+          input.quantity ||
+          sourceURL!==new URL("/checkout",req.get("origin")).href
+        ){
+          return res.status(400).json({
+            success:false,
+            message:"Invalid checkout tracking information"
+          });
+        }
+
+        event.custom_data=await buildCheckoutEvent(
+          input.items,
+          loadProduct
         );
 
-        if (!product) {
-          return res.status(404).json({
-            success: false,
-            message: "Product unavailable"
-          });
-        }
+      } else if(
+        input.productId ||
+        input.variantId ||
+        input.quantity ||
+        input.items
+      ){
 
-        if (
-          input.eventName === "AddToCart" &&
-          (
-            product.stock <= 0 ||
-            product.variants?.length
-          )
-        ) {
-          return res.status(400).json({
-            success: false,
-            message: "Product cannot be added"
-          });
-        }
+        return res.status(400).json({
+          success:false,
+          message:"Unexpected commerce data"
+        });
 
-        const price =
-          product.salePrice ?? product.regularPrice;
-
-        const id = String(product._id);
-
-        event.custom_data = {
-          currency: "BDT",
-          value: price,
-          content_type: "product",
-          content_name: product.name,
-          content_ids: [id],
-          contents: [{
-            id,
-            quantity: 1,
-            item_price: price
-          }]
-        };
       }
 
       // Test Event Code must not be applied
@@ -243,7 +278,14 @@ router.post(
         eventId: input.eventId
       });
 
-    } catch {
+    } catch(error) {
+
+      if(error instanceof MetaCommerceError){
+        return res.status(error.status).json({
+          success:false,
+          message:error.message
+        });
+      }
 
       return res.status(502).json({
         success: false,

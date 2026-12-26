@@ -1,0 +1,61 @@
+.nmcoupon{color:#29352b}
+.nmcoupon button{cursor:pointer}
+.nmcoupon button:disabled{opacity:.5;cursor:not-allowed}
+.nmcoupon-heading{display:flex;align-items:center;
+justify-content:space-between;gap:15px;margin-bottom:24px}
+.nmcoupon-heading h1,.nmcoupon-heading h2{margin:0}
+.nmcoupon-heading p{font-size:13px;color:#758077;margin:7px 0}
+.nmcoupon-search{background:white;border:1px solid #e0e6e0;
+border-radius:9px;padding:12px;display:flex;align-items:center;
+gap:10px;margin-bottom:20px}
+.nmcoupon-search input{border:none;outline:none;flex:1;
+min-width:0;background:transparent;font:inherit}
+.nmcoupon-search button,.nmcoupon-edit,
+.nmcoupon-pagination button,.nmcoupon-modal header button{
+background:white;border:1px solid #dce4dc;
+border-radius:7px;padding:8px 13px;color:#24543b}
+.nmcoupon-grid{display:grid;grid-template-columns:
+repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.nmcoupon-card{background:white;border:1px solid #e0e6e0;
+padding:21px;border-radius:12px}
+.nmcoupon-card header{display:flex;justify-content:space-between;
+align-items:center}
+.nmcoupon-icon{background:#e9f3e9;border-radius:10px;
+width:46px;height:46px;display:grid;place-items:center;color:#27804c}
+.nmcoupon-badge{font-size:11px;background:#eee;
+color:#6b706b;padding:6px 9px;border-radius:6px}
+.nmcoupon-badge.active{background:#e7f5e9;color:#287045}
+.nmcoupon-card h2{font-size:22px;margin:17px 0 5px}
+.nmcoupon-card p{font-size:13px;color:#788277;margin:0 0 17px}
+.nmcoupon-discount{font-size:25px;color:#185b39}
+.nmcoupon-card dl{margin:18px 0}
+.nmcoupon-card dl div{display:flex;justify-content:space-between;
+gap:10px;font-size:12px;padding:9px 0;border-bottom:1px solid #edf0ec}
+.nmcoupon-card dt{color:#788277}
+.nmcoupon-card dd{margin:0;font-weight:600}
+.nmcoupon-edit{display:block;width:100%;margin-top:10px}
+.nmcoupon-empty{background:white;border:1px solid #e4e9e3;
+padding:55px;text-align:center;color:#899488;border-radius:12px}
+.nmcoupon-pagination{display:flex;justify-content:flex-end;
+align-items:center;gap:12px;margin-top:20px}
+.nmcoupon-overlay{position:fixed;inset:0;z-index:1500;
+background:#10221988;display:grid;place-items:center;padding:15px}
+.nmcoupon-modal{background:white;border-radius:14px;padding:25px;
+max-height:90vh;overflow:auto;width:min(560px,100%)}
+.nmcoupon-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.nmcoupon-form label{display:grid;gap:7px;font-size:13px;font-weight:500}
+.nmcoupon-form input:not([type="checkbox"]),.nmcoupon-form select{
+box-sizing:border-box;width:100%;border:1px solid #dce4db;
+padding:11px;border-radius:7px;background:white;font:inherit}
+.nmcoupon-check{grid-column:1/-1;display:flex!important;
+align-items:center;gap:10px!important}
+.nmcoupon-save{grid-column:1/-1;background:#1f6241;
+border:none;border-radius:8px;color:white;padding:13px}
+.nmcoupon-error{grid-column:1/-1;background:#fff0ef;
+padding:12px;border-radius:8px;color:#a33333;margin-bottom:12px}
+@media(max-width:550px){
+.nmcoupon-heading{flex-wrap:wrap}
+.nmcoupon-grid{grid-template-columns:1fr}
+.nmcoupon-form{grid-template-columns:1fr}
+.nmcoupon-modal{padding:18px}
+}

@@ -1,0 +1,76 @@
+
+.nco-orders{display:grid;gap:16px;color:#173b32}
+.nco-toolbar,.nco-order-header,.nco-order-total,
+.nco-line,.nco-pagination{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px
+}
+.nco-toolbar p{margin:0;color:#66756e;font-size:14px}
+.nco-order{
+  background:#fff;
+  border:1px solid #e3e9e5;
+  border-radius:14px;
+  overflow:hidden
+}
+.nco-order-header,.nco-order-total,.nco-details{
+  padding:16px
+}
+.nco-order-header{background:#f7faf8}
+.nco-order-header>div,.nco-order-total>div,.nco-line>div{
+  display:grid;
+  gap:6px;
+  min-width:0
+}
+.nco-order strong{overflow-wrap:anywhere}
+.nco-orders small{display:block;color:#64756c;font-size:12px}
+.nco-status{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#eef2f4;
+  font-size:12px;
+  font-weight:700;
+  text-transform:capitalize
+}
+.nco-pending{background:#fff4db;color:#966100}
+.nco-confirmed,.nco-processing{background:#e7efff;color:#315eac}
+.nco-shipped,.nco-delivered{background:#e5f5e9;color:#217548}
+.nco-cancelled{background:#fde9e9;color:#b53c3c}
+.nco-button{
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  border:1px solid #d9e6dd;
+  background:white;
+  color:#174b36;
+  border-radius:9px;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  padding:10px 14px;
+  cursor:pointer;
+  text-decoration:none
+}
+.nco-button:hover{background:#eef7f0}
+.nco-button:disabled{opacity:.45;cursor:not-allowed}
+.nco-details{border-top:1px solid #e3e9e5}
+.nco-line{padding:12px 0;border-bottom:1px solid #eef1ee}
+.nco-details>small{margin-top:14px}
+.nco-empty{
+  padding:40px 16px;
+  text-align:center;
+  border:1px dashed #d9e6dd;
+  border-radius:14px
+}
+.nco-empty svg{color:#5c8270}
+.nco-empty p{color:#64756c}
+.nco-error{padding:12px;background:#fef0f0;color:#ad2222;border-radius:8px}
+.nco-saved-address{width:100%;margin-bottom:16px}
+@media(max-width:600px){
+  .nco-order-header{align-items:flex-start;flex-direction:column}
+  .nco-button{padding:9px 10px}
+  .nco-order-header,.nco-order-total,.nco-details{padding:12px}
+}

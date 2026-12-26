@@ -81,7 +81,7 @@ export default function Dashboard({ navigate }) {
       color:"blue"
     },
     {
-      title:"Total Revenue",
+      title:"Received Revenue",
       value:stats?.revenue == null
         ? null
         : "৳" + stats.revenue.toLocaleString(),
@@ -172,7 +172,9 @@ export default function Dashboard({ navigate }) {
             ["Add Product","products",Plus],
             ["Add Category","categories",Layers],
             ["Upload Banner","banners",Image],
-            ["Store Settings","settings",Settings]
+            ["Store Settings","settings",Settings],
+            ["Sales Analytics","analytics",Wallet],
+            ["Manage Orders","orders",ShoppingCart]
           ].map(([label,path,Icon]) => (
             <button
               key={path}
@@ -190,14 +192,53 @@ export default function Dashboard({ navigate }) {
       <section className="nm-panel">
         <h2>Recent Orders</h2>
 
-        <div className="nm-empty">
-          <ShoppingCart size={40}/>
-          <h3>Order management</h3>
-          <p>
-            Order statistics will appear after
-            the order system is connected.
-          </p>
-        </div>
+        {loading ? (
+          <p>Loading recent orders...</p>
+        ) : error ? (
+          <p>Recent orders unavailable.</p>
+        ) : stats?.recentOrders?.length ? (
+          <div className="nmsa-table-wrap">
+            <table className="nm-recent-orders">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Payment</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.recentOrders.map(order=>(
+                  <tr key={order._id}>
+                    <td>{order.orderNumber}</td>
+                    <td>{new Date(order.createdAt)
+                      .toLocaleDateString("en-GB",{
+                        timeZone:"Asia/Dhaka"
+                      })}</td>
+                    <td>{order.status}</td>
+                    <td>{order.paymentStatus}</td>
+                    <td>৳{(order.totalMinor/100)
+                      .toLocaleString("en-BD")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="nm-empty">
+            <ShoppingCart size={40}/>
+            <h3>No orders yet</h3>
+            <p>New customer orders will appear here.</p>
+          </div>
+        )}
+
+        <button
+          className="nm-secondary-button"
+          onClick={()=>navigate("orders")}
+        >
+          View All Orders
+        </button>
 
       </section>
 

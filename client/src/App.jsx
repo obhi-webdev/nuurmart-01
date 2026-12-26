@@ -1,3 +1,5 @@
+import TrackOrder from "./pages/TrackOrder";
+import usePageSeo from "./hooks/usePageSeo";
 import "./styles/privacy-policy.css";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import "./styles/catalog-empty.css";
@@ -34,13 +36,40 @@ import "./styles/meta-tracking.css";
 import MetaTracking from "./components/MetaTracking";
 import { trackProduct, trackMeta } from "./utils/metaPixel";
 import CollectionPage from "./pages/CollectionPage";
+import ProductDetails from "./pages/ProductDetails";
+import CheckoutPage from "./pages/CheckoutPage";
+import CustomerAccount from "./pages/CustomerAccount";
+import useCustomerAccount from "./hooks/useCustomerAccount";
+import useWishlist from "./hooks/useWishlist";
+import WishlistPage from "./pages/WishlistPage";
+
+import {
+  loadCart,
+  saveCart,
+  addCartItem,
+  changeCartQuantity
+} from "./utils/cart";
 
 export default function App() {
 
+  const account=useCustomerAccount();
+
+  const [accountPage,setAccountPage]=useState(
+    ()=>window.location.pathname.replace(/\/+$/,"")==="/account"
+  );
+
   const [store,setStore] = useState(null);
   const [error,setError] = useState(false);
-  const [cart,setCart] = useState([]);
-  const [wishlist,setWishlist] = useState([]);
+  const [cart,setCart] = useState(loadCart);
+  const cartRef = useRef(cart);
+
+  function updateCart(next) {
+    cartRef.current = next;
+    setCart(next);
+    saveCart(next);
+  }
+  const wish=useWishlist(account);
+  const wishlist=wish.ids;
   const [drawer,setDrawer] = useState(false);
   const [query,setQuery] = useState("");
   const [activeQuery,setActiveQuery] = useState("");
@@ -48,6 +77,93 @@ export default function App() {
   const [visible,setVisible] = useState(10);
 
   const categoryRef = useRef(null);
+
+  function currentProductSlug() {
+    const match = window.location.pathname.match(
+      /^\/products\/([^/]+)\/?$/
+    );
+
+    if (!match) return "";
+
+    try {
+      return decodeURIComponent(match[1]);
+    } catch {
+      return "";
+    }
+  }
+
+  const [productSlug,setProductSlug] = useState(currentProductSlug);
+
+  const [checkoutPage,setCheckoutPage] = useState(
+    () => window.location.pathname.replace(/\/+$/, "") === "/checkout"
+  );
+
+  function openAccount(){
+
+    window.history.pushState({}, "", "/account");
+
+    setProductSlug("");
+    setCollectionSlug("");
+    setCheckoutPage(false);
+    setAccountPage(true);
+    setDrawer(false);
+
+    window.scrollTo({top:0,behavior:"instant"});
+
+  }
+
+  function openCheckout() {
+
+    if (!cartRef.current.length) {
+      toast.error("Your cart is empty");
+      return;
+    }
+
+    window.history.pushState({}, "", "/checkout");
+
+    setAccountPage(false);
+
+    setProductSlug("");
+    setCollectionSlug("");
+    setCheckoutPage(true);
+    setDrawer(false);
+
+    window.scrollTo({top:0,behavior:"instant"});
+  }
+
+  function onOrdered(rows) {
+
+    let next = cartRef.current;
+
+    for (const item of rows) {
+
+      next = next.map(entry =>
+        entry.cartKey === item.cartKey
+          ? {...entry,quantity:entry.quantity-item.quantity}
+          : entry
+      ).filter(entry => entry.quantity > 0);
+    }
+
+    updateCart(next);
+  }
+
+  function openProduct(product) {
+    if (!product.slug) {
+      toast.error("Product details unavailable");
+      return;
+    }
+
+    window.history.pushState(
+      {}, "", "/products/" + encodeURIComponent(product.slug)
+    );
+
+    setCollectionSlug("");
+    setCheckoutPage(false);
+    setProductSlug(product.slug);
+    setAccountPage(false);
+    setDrawer(false);
+    window.scrollTo({top:0,behavior:"instant"});
+  }
 
   const [collectionSlug, setCollectionSlug] = useState(
     () => window.location.pathname.startsWith("/collections/")
@@ -61,6 +177,15 @@ export default function App() {
         window.location.pathname.startsWith("/collections/")
           ? window.location.pathname.split("/")[2] || "all"
           : ""
+      );
+      setProductSlug(currentProductSlug());
+
+      setAccountPage(
+        window.location.pathname.replace(/\/+$/,"")==="/account"
+      );
+
+      setCheckoutPage(
+        window.location.pathname.replace(/\/+$/, "") === "/checkout"
       );
       setActiveQuery("");
     };
@@ -80,7 +205,10 @@ export default function App() {
       "/collections/" + encodeURIComponent(target)
     );
 
+    setCheckoutPage(false);
+    setProductSlug("");
     setCollectionSlug(target);
+    setAccountPage(false);
     window.scrollTo({top:0,behavior:"instant"});
   }
 
@@ -117,9 +245,11 @@ export default function App() {
     ? store.brands
     : demo ? demoBrands : [];
 
-  const sections = store?.sections?.length
-    ? store.sections
-    : demo ? demoSections : defaultSections;
+  const sections = store?.sectionsConfigured
+    ? store.sections || []
+    : store?.sections?.length
+      ? store.sections
+      : demo ? demoSections : defaultSections;
 
   const bestSelling = demo
     ? products.slice(0,4)
@@ -131,6 +261,11 @@ export default function App() {
     window.location.pathname.replace(/\/+$/, "") ===
     "/privacy-policy";
 
+  usePageSeo(
+    window.location.pathname,
+    Boolean(activeQuery && collectionSlug)
+  );
+
   // NUURMART_DYNAMIC_METADATA
 
   useEffect(() => {
@@ -138,25 +273,6 @@ export default function App() {
     if (!store) return;
 
     const config = store.settings || {};
-
-    document.title =
-      config.seoTitle ||
-      config.websiteName ||
-      "Nuurmart";
-
-    let meta = document.querySelector(
-      'meta[name="description"]'
-    );
-
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "description";
-      document.head.appendChild(meta);
-    }
-
-    meta.content =
-      config.seoDescription ||
-      "Discover our collection.";
 
     if (config.favicon) {
 
@@ -204,52 +320,90 @@ export default function App() {
     toast(`${name} will be connected in a later phase.`);
   }
 
-  function onAdd(product) {
+  function onAdd(product,quantity = 1,variantId = "") {
 
     if (product.demo && !import.meta.env.DEV) {
+      return false;
+    }
+
+    if (product.variants?.length && !variantId) {
+      openProduct(product);
+      return false;
+    }
+
+    try {
+      const next = addCartItem(
+        cartRef.current,
+        product,
+        quantity,
+        variantId
+      );
+
+      updateCart(next);
+
+      trackProduct(
+        "AddToCart",
+        product,
+        quantity,
+        variantId
+      );
+
+      toast.success("Added to cart");
+
+      return true;
+
+    } catch(error) {
+      toast.error(error.message);
+      return false;
+    }
+  }
+
+  function onBuy(product,quantity = 1,variantId = "") {
+    if (onAdd(product,quantity,variantId)) {
+      openCheckout();
+    }
+  }
+
+  async function onWishlist(product) {
+
+    if(product.demo){
+
+      toast.error("Preview products cannot be saved.");
+
       return;
+
     }
 
-    if (product.variants?.length) {
-      return toast("Product variation selection is coming soon.");
+    try{
+
+      const added=await wish.toggle(product._id);
+
+      if(added){
+
+        trackProduct("AddToWishlist",product);
+
+        toast.success("Added to wishlist");
+
+      }else{
+
+        toast.success("Removed from wishlist");
+
+      }
+
+    }catch(error){
+
+      toast.error(
+
+        error.response?.data?.message ||
+
+        error.message ||
+
+        "Unable to update wishlist."
+
+      );
+
     }
 
-    const existing = cart.find(p => p._id === product._id);
-
-    if ((existing?.quantity || 0) >= product.stock) {
-      return toast.error("Stock limit reached");
-    }
-
-    setCart(old => {
-
-      const item = old.find(p => p._id === product._id);
-
-      return item
-        ? old.map(p => p._id === product._id
-          ? {...p,quantity:p.quantity+1}
-          : p)
-        : [...old,{...product,quantity:1}];
-
-    });
-
-    trackProduct("AddToCart", product);
-
-    toast.success("Added to cart");
-  }
-
-  function onBuy(product) {
-    onAdd(product);
-    setDrawer(true);
-  }
-
-  function onWishlist(product) {
-    if (!wishlist.includes(product._id)) {
-      trackProduct("AddToWishlist", product);
-    }
-    setWishlist(old => old.includes(product._id)
-      ? old.filter(id => id !== product._id)
-      : [...old,product._id]
-    );
   }
 
   function onCategory(slug) {
@@ -280,7 +434,8 @@ export default function App() {
   const cardActions = {
     onAdd,
     onBuy,
-    onWishlist
+    onWishlist,
+    wishlistBusy:wish.blocked
   };
 
   return (
@@ -297,6 +452,8 @@ export default function App() {
 
       <Header
         settings={settings}
+        customer={account.customer}
+        onAccount={openAccount}
         count={count}
         wishlistCount={wishlist.length}
         query={query}
@@ -320,16 +477,58 @@ export default function App() {
         onNotice={onNotice}
       />
 
-      <MetaTracking
-        settings={settings}
-        route={collectionSlug}
-        privacyPage={isPrivacyPage}
-      />
+      {!accountPage && (
 
-      {isPrivacyPage ? (
+        <MetaTracking
+          settings={settings}
+          route={collectionSlug + ':' + productSlug + ':' + checkoutPage}
+          privacyPage={isPrivacyPage}
+        />
+
+      )}
+
+      {accountPage ? (
+
+        <CustomerAccount
+          customer={account.customer}
+          loading={account.loading}
+          error={account.error}
+          onRefresh={account.refresh}
+          onCustomerChange={account.setCustomer}
+        />
+
+      ) : isPrivacyPage ? (
         <PrivacyPolicy settings={settings}/>
+      ) : window.location.pathname.replace(/\/+$/, "") === "/track-order" ? (
+        <TrackOrder/>
+      ) : checkoutPage ? (
+        <CheckoutPage
+          cart={cart}
+          onOrdered={onOrdered}
+          customer={account.customer}
+          onAccountExpired={account.refresh}
+        />
+      ) : productSlug ? (
+        <ProductDetails
+          key={productSlug}
+          slug={productSlug}
+          onAdd={onAdd}
+          onBuy={onBuy}
+          wishlist={wishlist}
+          onWishlist={onWishlist}
+          wishlistBusy={wish.blocked}
+        />
+      ) : collectionSlug === "wishlist" ? (
+
+        <WishlistPage
+          wish={wish}
+          onAccount={openAccount}
+          {...cardActions}
+        />
+
       ) : collectionSlug && store ? (
         <CollectionPage
+          demo={demo}
           key={collectionSlug + activeQuery}
           slug={collectionSlug}
           products={products}
@@ -490,26 +689,51 @@ export default function App() {
 
             {sections.map(section => {
 
+              const collectionLink = typeof section.viewAllLink === "string" &&
+                /^\/collections\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(section.viewAllLink)
+                  ? section.viewAllLink
+                  : "";
+
               if (section.type === "banner" && section.bannerImage) {
-                return (
+
+                const image = (
                   <img
-                    key={section._id}
                     className="promotional-banner"
                     src={section.bannerImage}
                     alt={section.title}
+                    loading="lazy"
                   />
                 );
+
+                return collectionLink ? (
+                  <a
+                    key={section._id}
+                    href={collectionLink}
+                    style={{display:"block"}}
+                  >
+                    {image}
+                  </a>
+                ) : (
+                  <div key={section._id}>{image}</div>
+                );
+
               }
 
               if (section.type && section.type !== "products") {
                 return null;
               }
 
-              const items = section.products?.length
+              const items = Array.isArray(section.products)
                 ? section.products
-                : products.filter(p =>
-                    p.category?.slug === section.slug ||
-                    p.category?._id === section.category
+                : products.filter(p=>
+                    p.category?.slug===section.slug ||
+                    String(p.category?._id)===String(section.category)
+                  );
+
+              const viewSlug = collectionLink
+                ? collectionLink.split("/").pop()
+                : section.categorySlug || (
+                    !section._id ? section.slug : ""
                   );
 
               return (
@@ -517,9 +741,11 @@ export default function App() {
                   key={section._id || section.slug}
                   title={section.title}
                   products={items}
-                  combo={section.slug === "combo"}
-                  showEmpty={Boolean(store.sections?.length)}
-                  onView={() => onCategory(section.slug)}
+                  layout={section.layout || "slider"}
+                  combo={section.slug==="combo"}
+                  wishlist={wishlist}
+                  showEmpty={Boolean(store.sectionsConfigured)}
+                  onView={viewSlug ? ()=>onCategory(viewSlug) : undefined}
                   {...cardActions}
                 />
               );
@@ -583,6 +809,20 @@ export default function App() {
                 >
                   LOAD MORE
                 </button>
+              )}
+
+              {!demo && visible>=filtered.length &&
+                store?.productTotal>products.length && (
+
+                <button
+                  className="load-more"
+                  onClick={()=>onCategory("all")}
+                >
+
+                  VIEW ALL PRODUCTS
+
+                </button>
+
               )}
 
             </section>
@@ -662,17 +902,15 @@ export default function App() {
         <CartDrawer
           cart={cart}
           onClose={() => setDrawer(false)}
-          onNotice={onNotice}
+          onCheckout={openCheckout}
           onRemove={id =>
-            setCart(old => old.filter(p => p._id !== id))
+            updateCart(
+              cartRef.current.filter(p => p.cartKey !== id)
+            )
           }
           onChange={(id,amount) =>
-            setCart(old => old
-              .map(p => p._id === id
-                ? {...p,quantity:Math.min(p.stock,p.quantity+amount)}
-                : p
-              )
-              .filter(p => p.quantity > 0)
+            updateCart(
+              changeCartQuantity(cartRef.current,id,amount)
             )
           }
         />

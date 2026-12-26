@@ -102,6 +102,7 @@ export default function CatalogManager({ resource }) {
   const [brands,setBrands] = useState([]);
   const [form,setForm] = useState(null);
   const [editing,setEditing] = useState(null);
+  const [editingStock,setEditingStock] = useState(null);
   const [search,setSearch] = useState("");
   const [page,setPage] = useState(1);
   const [pages,setPages] = useState(1);
@@ -198,6 +199,7 @@ export default function CatalogManager({ resource }) {
   function addNew() {
 
     setEditing(null);
+    setEditingStock(null);
 
     setForm(structuredClone(emptyForms[resource]));
 
@@ -218,6 +220,19 @@ export default function CatalogManager({ resource }) {
       values.images = (item.images||[]).join("\n");
       values.tags = (item.tags||[]).join(", ");
     }
+
+    setEditingStock(isProduct ? {
+
+      stock:Number(item.stock || 0),
+
+      variants:Object.fromEntries(
+        (item.variants || []).map(v=>[
+          String(v._id),
+          Number(v.stock)
+        ])
+      )
+
+    } : null);
 
     setEditing(item._id);
     setForm(values);
@@ -256,6 +271,29 @@ export default function CatalogManager({ resource }) {
 
         payload.stock = Number(form.stock);
 
+        if(editing && editingStock) {
+
+          const changedBaseStock =
+            payload.stock !== editingStock.stock;
+
+          const changedVariantStock =
+            form.variants.some(v=>
+              v._id &&
+              Object.hasOwn(
+                editingStock.variants,
+                String(v._id)
+              ) &&
+              Number(v.stock) !==
+                editingStock.variants[String(v._id)]
+            );
+
+          if(changedBaseStock || changedVariantStock) {
+            throw new Error(
+              "Existing stock must be updated from Inventory > Adjust Stock."
+            );
+          }
+        }
+
         payload.brand = form.brand || null;
 
         payload.images = form.images
@@ -269,6 +307,7 @@ export default function CatalogManager({ resource }) {
           .filter(Boolean);
 
         payload.variants = form.variants.map(v => ({
+          ...(v._id ? {_id:String(v._id)} : {}),
           name:v.name,
           sku:v.sku || "",
           regularPrice:Number(v.regularPrice),

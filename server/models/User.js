@@ -20,6 +20,82 @@ const schema = new mongoose.Schema({
     required: true,
     select: false
   },
+  emailVerifiedAt: {
+    type: Date,
+    default: null
+  },
+
+  emailVerificationTokenHash: {
+    type: String,
+    select: false
+  },
+
+  emailVerificationExpiresAt: {
+    type: Date,
+    select: false
+  },
+
+  emailVerificationRequestedAt: {
+    type: Date,
+    select: false
+  },
+
+  passwordResetTokenHash: {
+    type: String,
+    select: false
+  },
+
+  passwordResetExpiresAt: {
+    type: Date,
+    select: false
+  },
+
+  passwordResetRequestedAt: {
+    type: Date,
+    select: false
+  },
+
+  passwordResetVersion: {
+    type: Number,
+    select: false
+  },
+
+  savedAddress: {
+
+    type:new mongoose.Schema({
+
+      recipientName:{
+        type:String,
+        trim:true,
+        maxlength:100,
+        required:true
+      },
+
+      phone:{
+        type:String,
+        match:/^01[3-9]\d{8}$/,
+        required:true
+      },
+
+      address:{
+        type:String,
+        trim:true,
+        maxlength:500,
+        required:true
+      },
+
+      deliveryArea:{
+        type:String,
+        enum:["inside-dhaka","outside-dhaka"],
+        required:true
+      }
+
+    },{_id:false}),
+
+    default:null
+
+  },
+
   role: {
     type: String,
     enum: ["superadmin", "admin", "customer"],
@@ -35,5 +111,15 @@ const schema = new mongoose.Schema({
     select: false
   }
 }, { timestamps: true });
+
+schema.index(
+  {emailVerificationTokenHash:1},
+  {sparse:true}
+);
+
+schema.index(
+  {passwordResetTokenHash:1},
+  {sparse:true}
+);
 
 export default mongoose.model("User", schema);
