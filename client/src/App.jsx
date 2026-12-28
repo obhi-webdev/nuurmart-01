@@ -242,7 +242,9 @@ export default function App() {
   const demo = false;
 
   const products = store?.products || [];
-  const categories = store?.categories || [];
+  const categories = (
+    store?.navigationCategories || []
+  ).filter(category => category.isActive === true);
   const brands = store?.brands || [];
   const sections = store?.sections || [];
 
@@ -567,15 +569,8 @@ export default function App() {
               <section className="featured-categories">
 
                 <h2 className="center-heading">
-                  Featured Categories
+                  Shop by Category
                 </h2>
-
-                {!demo && !store.categories?.length && (
-                  <p className="nm-category-availability">
-                    Browse categories. Products will appear
-                    as they become available.
-                  </p>
-                )}
 
                 <div className="category-wrapper">
 
