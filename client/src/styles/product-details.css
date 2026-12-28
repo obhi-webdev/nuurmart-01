@@ -912,3 +912,99 @@
   }
 
 }
+
+
+/* Product contact actions */
+
+.nm-product-contact-actions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 11px;
+  margin-top: 11px;
+}
+
+.nm-product-contact-actions > a:only-child {
+  grid-column: 1 / -1;
+}
+
+.nm-product-contact-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 49px;
+  padding: 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background .2s ease;
+}
+
+.nm-product-whatsapp {
+  background: #18864a;
+  color: #fff;
+  border: 1px solid #18864a;
+}
+
+.nm-product-whatsapp:hover {
+  background: #126c3b;
+  color: #fff;
+}
+
+.nm-product-call {
+  background: #f0f6ef;
+  border: 1px solid #d6e3d2;
+  color: #174331;
+}
+
+.nm-product-call:hover {
+  background: #e5f0e1;
+}
+
+.nm-product-contact-actions a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+
+  .nm-product-contact-actions {
+    gap: 8px;
+  }
+
+  .nm-product-contact-actions a {
+    min-height: 47px;
+    font-size: 13px;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .nm-product-contact-actions {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+}
+
+/* Balanced premium product image size */
+
+@media (min-width: 901px) {
+
+  .nm-product-main-image
+  .nm-product-zoom-trigger img {
+    position: absolute;
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(calc(100% - 48px), 480px);
+    height: min(calc(100% - 48px), 470px);
+
+    object-fit: contain;
+    object-position: center;
+  }
+
+}

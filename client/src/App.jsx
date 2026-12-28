@@ -1,3 +1,4 @@
+import FloatingContactActions from "./components/FloatingContactActions";
 import TrackOrder from "./pages/TrackOrder";
 import usePageSeo from "./hooks/usePageSeo";
 import "./styles/privacy-policy.css";
@@ -7,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import CategoryCarousel from "./components/CategoryCarousel";
 import {
   ShoppingBag, ChevronLeft, ChevronRight,
-  ArrowRight, ArrowUp, MessageCircle, Star
+  ArrowRight, Star
 } from "lucide-react";
 
 import { Toaster, toast } from "react-hot-toast";
@@ -509,6 +510,7 @@ export default function App() {
       ) : productSlug ? (
         <ProductDetails
           key={productSlug}
+          settings={settings}
           slug={productSlug}
           onAdd={onAdd}
           onBuy={onBuy}
@@ -822,23 +824,7 @@ export default function App() {
         <strong>{money(total)}</strong>
       </button>
 
-      <div className="floating-actions">
-
-        <button
-          aria-label="Back to top"
-          onClick={() => window.scrollTo({top:0,behavior:"smooth"})}
-        >
-          <ArrowUp size={19}/>
-        </button>
-
-        <button
-          aria-label="Support"
-          onClick={() => onNotice("Customer support")}
-        >
-          <MessageCircle size={20}/>
-        </button>
-
-      </div>
+      <FloatingContactActions settings={settings}/>
 
       {drawer && (
         <CartDrawer

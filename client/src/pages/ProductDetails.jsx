@@ -1,3 +1,4 @@
+import {getProductContact} from "../utils/productContact";
 import ProductGallery from "../components/ProductGallery";
 import ProductReviews from "../components/ProductReviews";
 import {useEffect, useRef, useState} from "react";
@@ -9,7 +10,9 @@ import {
   Minus,
   Plus,
   Package,
-  Heart
+  Heart,
+  Phone,
+  MessageCircle
 } from "lucide-react";
 
 import {getProduct} from "../services/store";
@@ -18,6 +21,7 @@ import "../styles/product-details.css";
 import "../styles/wishlist.css";
 
 export default function ProductDetails({
+  settings = {},
   slug,
   onAdd,
   onBuy,
@@ -111,6 +115,15 @@ export default function ProductDetails({
   const variant = variants.find(
     item => String(item._id) === variantId
   );
+
+  const contact = getProductContact(settings, {
+    name: product.name,
+    variant: variant?.name,
+    quantity,
+    url: window.location.origin +
+      "/products/" +
+      encodeURIComponent(product.slug || slug)
+  });
 
   const selected = variant || product;
   const price = selected.salePrice ?? selected.regularPrice;
@@ -264,6 +277,42 @@ export default function ProductDetails({
             </button>
 
           </div>
+
+          {(contact.whatsapp || contact.phone) && (
+
+            <div className="nm-product-contact-actions">
+
+              {contact.whatsapp && (
+
+                <a
+                  className="nm-product-whatsapp"
+                  href={contact.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Contact Nuurmart on WhatsApp"
+                >
+                  <MessageCircle size={19}/>
+                  WhatsApp
+                </a>
+
+              )}
+
+              {contact.phone && (
+
+                <a
+                  className="nm-product-call"
+                  href={contact.phone}
+                  aria-label="Call Nuurmart"
+                >
+                  <Phone size={19}/>
+                  Call Now
+                </a>
+
+              )}
+
+            </div>
+
+          )}
 
           <button
             type="button"

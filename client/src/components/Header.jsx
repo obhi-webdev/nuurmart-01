@@ -45,7 +45,7 @@ export default function Header({
   ];
 
   return (
-    <>
+    <div className="nm-sticky-header">
       <header className="main-header">
         <div className="site-container header-inner">
 
@@ -143,6 +143,6 @@ export default function Header({
           ))}
         </div>
       </nav>
-    </>
+    </div>
   );
 }
