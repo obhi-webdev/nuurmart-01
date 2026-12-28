@@ -60,8 +60,19 @@ export default function App() {
 
   const [store,setStore] = useState(null);
   const [error,setError] = useState(false);
-  const [cart,setCart] = useState(loadCart);
+  const [cart,setCart] = useState(() =>
+    loadCart().filter(item =>
+      !item.demo &&
+      /^[a-f0-9]{24}$/i.test(
+        String(item._id ?? item.productId ?? item.id ?? "")
+      )
+    )
+  );
   const cartRef = useRef(cart);
+
+  useEffect(() => {
+    saveCart(cartRef.current);
+  }, []);
 
   function updateCart(next) {
     cartRef.current = next;
@@ -227,29 +238,13 @@ export default function App() {
     return () => { active = false; };
   },[]);
 
-  const demo = import.meta.env.DEV &&
-    Boolean(store) &&
-    !store.products?.length;
+  // Use real database catalog only.
+  const demo = false;
 
-  const products = demo
-    ? demoProducts
-    : store?.products || [];
-
-  // Actual admin-managed data always takes priority.
-
-  const categories = store?.categories?.length
-    ? store.categories
-    : defaultCategories;
-
-  const brands = store?.brands?.length
-    ? store.brands
-    : demo ? demoBrands : [];
-
-  const sections = store?.sectionsConfigured
-    ? store.sections || []
-    : store?.sections?.length
-      ? store.sections
-      : demo ? demoSections : defaultSections;
+  const products = store?.products || [];
+  const categories = store?.categories || [];
+  const brands = store?.brands || [];
+  const sections = store?.sections || [];
 
   const bestSelling = demo
     ? products.slice(0,4)
@@ -451,6 +446,7 @@ export default function App() {
       <Toaster position="bottom-center"/>
 
       <Header
+        categories={store?.navigationCategories || []}
         settings={settings}
         customer={account.customer}
         onAccount={openAccount}

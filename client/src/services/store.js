@@ -6,17 +6,23 @@ const api = axios.create({
 });
 
 export async function getStoreData() {
-  const [homepage, settings, products] =
+  const [homepage, settings, products, categories] =
     await Promise.all([
       api.get("/homepage"),
       api.get("/settings"),
-      api.get("/products?limit=50")
+      api.get("/products?limit=50"),
+      api.get("/categories")
     ]);
 
   return {
     ...homepage.data,
     settings: settings.data.settings,
     products: products.data.products,
+
+    navigationCategories:
+      Array.isArray(categories.data.categories)
+        ? categories.data.categories
+        : [],
 
     productTotal:products.data.pagination?.total||
 

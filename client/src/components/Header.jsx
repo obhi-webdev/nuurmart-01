@@ -1,9 +1,10 @@
 import {
   Search, ShoppingCart, ShoppingBag,
-  MapPin, UserRound, Heart, Menu, ChevronDown
+  MapPin, UserRound, Heart, Menu
 } from "lucide-react";
 
 export default function Header({
+  categories = [],
   settings,
   count,
   wishlistCount,
@@ -17,20 +18,30 @@ export default function Header({
   customer,
   onAccount
 }) {
+  const reservedSlugs = new Set([
+    "all",
+    "offers",
+    "offer-zone",
+    "wishlist"
+  ]);
+
   const navigation = [
-    ["Offer Zone","offers"],
-    ["Combos","combo"],
-    ["Honey","honey"],
-    ["Oil & Ghee","oil-ghee"],
-    ["Gurr","gurr"],
-    ["Dates","dates"],
-    ["Spices","spices"],
-    ["Nuts & Seeds","nuts"],
-    ["Beverage","beverage"],
-    ["Rice","rice"],
-    ["Flours & Lentils","cooking"],
-    ["Certified","organic"],
-    ["Pickle","pickle"]
+    ["Offer Zone", "offers"],
+
+    ...categories
+      .filter(category =>
+        category &&
+        category.isActive !== false &&
+        typeof category.name === "string" &&
+        typeof category.slug === "string" &&
+        category.name.trim() &&
+        category.slug.trim() &&
+        !reservedSlugs.has(category.slug)
+      )
+      .map(category => [
+        category.name,
+        category.slug
+      ])
   ];
 
   return (
@@ -115,7 +126,7 @@ export default function Header({
 
       <nav className="navigation">
         <div className="site-container nav-inner">
-          {navigation.map(([name,slug],i) => (
+          {navigation.map(([name,slug]) => (
             <button
               key={slug}
               className={
@@ -128,8 +139,6 @@ export default function Header({
               onClick={() => onCategory(slug)}
             >
               {name}
-              {[2,5,6,7,8,10].includes(i) &&
-                <ChevronDown size={12}/>}
             </button>
           ))}
         </div>
