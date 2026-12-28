@@ -4,6 +4,7 @@ import "./styles/privacy-policy.css";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import "./styles/catalog-empty.css";
 import { useEffect, useRef, useState } from "react";
+import CategoryCarousel from "./components/CategoryCarousel";
 import {
   ShoppingBag, ChevronLeft, ChevronRight,
   ArrowRight, ArrowUp, MessageCircle, Star
@@ -87,7 +88,6 @@ export default function App() {
   const [category,setCategory] = useState("");
   const [visible,setVisible] = useState(10);
 
-  const categoryRef = useRef(null);
 
   function currentProductSlug() {
     const match = window.location.pathname.match(
@@ -565,59 +565,10 @@ export default function App() {
               </div>
             )}
 
-            {categories.length > 0 && (
-              <section className="featured-categories">
-
-                <h2 className="center-heading">
-                  Shop by Category
-                </h2>
-
-                <div className="category-wrapper">
-
-                  <button
-                    className="category-arrow left"
-                    aria-label="Previous categories"
-                    onClick={() => categoryRef.current?.scrollBy({
-                      left:-320,behavior:"smooth"
-                    })}
-                  >
-                    <ChevronLeft size={18}/>
-                  </button>
-
-                  <div className="category-track" ref={categoryRef}>
-
-                    {categories.map(item => (
-                      <button
-                        className="category-item"
-                        key={item._id || item.slug}
-                        onClick={() => onCategory(item.slug)}
-                      >
-                        <div className="category-image">
-                          {item.image ? (
-                            <img src={item.image} alt={item.name}/>
-                          ) : (
-                            <span>{item.icon || "🌿"}</span>
-                          )}
-                        </div>
-                        <span>{item.name}</span>
-                      </button>
-                    ))}
-
-                  </div>
-
-                  <button
-                    className="category-arrow right"
-                    aria-label="Next categories"
-                    onClick={() => categoryRef.current?.scrollBy({
-                      left:320,behavior:"smooth"
-                    })}
-                  >
-                    <ChevronRight size={18}/>
-                  </button>
-
-                </div>
-              </section>
-            )}
+            <CategoryCarousel
+              categories={categories}
+              onCategory={onCategory}
+            />
 
             <section className="top-selling">
 

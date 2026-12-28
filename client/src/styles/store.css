@@ -1172,3 +1172,36 @@
   height:auto;
   object-fit:contain;
 }
+
+
+/* Nuurmart automatic category carousel */
+
+.nm-auto-category-track {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  direction: ltr;
+}
+
+.nm-auto-category-track::-webkit-scrollbar {
+  display: none;
+}
+
+.nm-category-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.nm-category-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #fff;
+  color: #526052;
+  font-size: 12px;
+  cursor: pointer;
+}
