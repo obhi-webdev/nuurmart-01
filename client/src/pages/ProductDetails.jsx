@@ -1,3 +1,4 @@
+import ProductGallery from "../components/ProductGallery";
 import ProductReviews from "../components/ProductReviews";
 import {useEffect, useRef, useState} from "react";
 import {trackProduct} from "../utils/metaPixel";
@@ -147,45 +148,15 @@ export default function ProductDetails({
 
       <section className="nm-product-layout">
 
-        <div className="nm-product-gallery">
-
-          <div className="nm-product-main-image">
-
-            {images.length ? (
-              <img
-                src={images[selectedImage] || images[0]}
-                alt={product.name}
-              />
-            ) : (
-              <ProductImage product={product}/>
-            )}
-
-            {discount > 0 && (
-              <span className="nm-product-discount">
-                Save {discount}%
-              </span>
-            )}
-
-          </div>
-
-          {images.length > 1 && (
-            <div className="nm-product-thumbnails">
-              {images.map((url,index) => (
-                <button
-                  key={url}
-                  type="button"
-                  className={selectedImage === index ? "active" : ""}
-                  aria-label={`Show image ${index+1}`}
-                  aria-pressed={selectedImage === index}
-                  onClick={() => setSelectedImage(index)}
-                >
-                  <img src={url} alt={`Product image ${index+1}`}/>
-                </button>
-              ))}
-            </div>
-          )}
-
-        </div>
+        <ProductGallery
+          images={images}
+          selectedImage={selectedImage}
+          onSelect={setSelectedImage}
+          name={product.name}
+          discount={discount}
+        >
+          <ProductImage product={product}/>
+        </ProductGallery>
 
         <div className="nm-product-info">
 
