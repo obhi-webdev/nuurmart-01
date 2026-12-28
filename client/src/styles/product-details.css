@@ -715,3 +715,200 @@
   }
 
 }
+
+
+/* Nuurmart premium layout refinement */
+
+/* Darker and more readable typography */
+
+.nm-product-summary,
+.nm-product-description p {
+  color: #26352e;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.nm-product-brand {
+  color: #43584b;
+  font-weight: 700;
+}
+
+.nm-product-breadcrumb {
+  color: #47594f;
+  font-weight: 500;
+}
+
+.nm-product-price del {
+  color: #59665e;
+}
+
+.nm-variant-options button span {
+  color: #35483d;
+  font-weight: 500;
+}
+
+.nm-product-sku {
+  color: #4d6054;
+  font-weight: 500;
+}
+
+.nm-product-details .rv-section p {
+  color: #34483b;
+}
+
+/* More compact product information */
+
+.nm-product-info {
+  padding: clamp(22px,2.1vw,30px);
+}
+
+.nm-product-info h1 {
+  margin-bottom: 15px;
+  line-height: 1.3;
+}
+
+.nm-product-price {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.nm-product-summary {
+  margin-bottom: 15px;
+}
+
+.nm-product-variants {
+  margin: 16px 0 12px;
+  padding-top: 15px;
+}
+
+.nm-product-variants h3 {
+  margin-bottom: 9px;
+}
+
+.nm-variant-options button {
+  padding: 11px 14px;
+  gap: 6px;
+}
+
+.nm-product-stock {
+  margin: 13px 0;
+}
+
+.nm-product-quantity {
+  margin: 15px 0;
+}
+
+.nm-product-purchase button {
+  min-height: 52px;
+}
+
+.nm-product-info .nw-detail-button {
+  margin-top: 10px;
+}
+
+.nm-product-sku {
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+/* Balanced desktop gallery and information cards */
+
+@media (min-width: 901px) {
+
+  .nm-product-layout {
+    align-items: stretch;
+    gap: clamp(20px,2.5vw,34px);
+  }
+
+  .nm-product-gallery {
+    align-items: stretch;
+    align-content: stretch;
+    grid-template-rows: minmax(0,1fr);
+  }
+
+  .nm-product-gallery.has-thumbnails {
+    grid-template-rows: minmax(0,1fr) auto;
+  }
+
+  .nm-product-main-image {
+    height: auto;
+    min-height: clamp(400px,34vw,520px);
+    align-self: stretch;
+  }
+
+  .nm-product-info {
+    align-self: stretch;
+  }
+
+}
+
+@media (min-width: 1100px) {
+
+  .nm-product-gallery.has-thumbnails {
+    grid-template-rows: minmax(0,1fr);
+    align-items: stretch;
+  }
+
+  .nm-product-gallery.has-thumbnails
+  .nm-product-thumbnails {
+    align-self: start;
+  }
+
+  .nm-product-gallery.has-thumbnails
+  .nm-product-main-image {
+    grid-column: 2;
+    grid-row: 1;
+    height: auto;
+    align-self: stretch;
+  }
+
+}
+
+/* Keep the product image complete */
+
+.nm-product-main-image
+.nm-product-zoom-trigger img {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Compact lower sections */
+
+.nm-product-description,
+.nm-product-details .rv-section {
+  margin-top: 24px;
+}
+
+.nm-product-description h2 {
+  margin-bottom: 12px;
+}
+
+/* Mobile readability */
+
+@media (max-width: 900px) {
+
+  .nm-product-layout {
+    align-items: start;
+  }
+
+  .nm-product-main-image {
+    min-height: 0;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .nm-product-summary,
+  .nm-product-description p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #26352e;
+  }
+
+  .nm-product-info {
+    padding: 20px;
+  }
+
+}
